@@ -33,7 +33,9 @@ func plan(of request: DiagramRequest) -> String {
     do {
         let source = try ChartGraphicsSource(request)
         let theme = try ChartTheme(profile: source.profile, context: source.theme)
-        let colors = try (source.style.map(theme.styled) ?? theme).palette(for: source.plan)
+        // Diagram Engine 0.11 has no `style` here and draws native charts without the document's style.
+        let style = Mirror(reflecting: source).descendant("style") as? ChartStyle
+        let colors = try (style.map(theme.styled) ?? theme).palette(for: source.plan)
         return (source.plan.diagnostics.map { "\($0.kind.rawValue): \($0.message)" } + colors.map { "\($0.key) \(hex($0.value))" }.sorted())
             .joined(separator: ", ")
     } catch { return "\(error)" }
