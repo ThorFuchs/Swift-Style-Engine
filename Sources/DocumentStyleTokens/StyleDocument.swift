@@ -68,6 +68,13 @@ public struct StyleDocument: Equatable, Sendable, Identifiable {
     public internal(set) var history: [String] = []
     /// Fields of the file that this version doesn't know.
     var others: [String: JSONValue] = [:]
+    /// The same for `basedOn`, with the style they belong to.
+    private var origin: Origin?
+
+    private struct Origin: Equatable, Sendable {
+        var basedOn: ThemeBasedOn
+        var others: [String: JSONValue]
+    }
 
     public init(
         id: UUID = UUID(), revision: Int = 0, name: String, summary: String = "", category: String = "",
@@ -197,7 +204,11 @@ public struct StyleDocument: Equatable, Sendable, Identifiable {
         root["name"] = .string(name)
         root["summary"] = summary.isEmpty ? nil : .string(summary)
         root["category"] = category.isEmpty ? nil : .string(category)
-        root["basedOn"] = try basedOn.map { try JSONValue(data: encoder.encode($0)) }
+        root["basedOn"] = try basedOn.map { basedOn in
+            let value = try JSONValue(data: encoder.encode(basedOn))
+            guard let origin, origin.basedOn == basedOn, let members = value.objectValue else { return value }
+            return .object(origin.others.merging(members) { $1 })
+        }
         root["tokens"] = sources.resolver
         root["resources"] = sources.resources
         root["styles"] = sources.styles
@@ -284,6 +295,10 @@ public struct StyleDocument: Equatable, Sendable, Identifiable {
             result.history = Array(digests.compactMap { $0 }.suffix(maximumHistory))
         }
         result.others = members.filter { !fields.contains($0.key) }
+        if let basedOn, let others = members["basedOn"]?.objectValue?.filter({ !["id", "revision"].contains($0.key) }),
+           !others.isEmpty {
+            result.origin = Origin(basedOn: basedOn, others: others)
+        }
         do {
             return try result.validated()
         } catch let error as StyleDocumentError {

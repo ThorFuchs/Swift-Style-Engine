@@ -161,6 +161,43 @@ private func canonical(_ theme: StyleTheme) -> StyleTheme {
     #expect(try StyleDocument.decode(style.data()).data() == style.data())
 }
 
+/// A file of a later 1.x: the same format with more fields and a role that this version doesn't have.
+@Test func aFileWithAdditionsOpensAndKeepsThem() throws {
+    let old = try petrol().customizedCopy()
+    guard case .object(var root) = try JSONValue(data: old.data()), case .array(var pages)? = root["pageStyles"] else { return }
+    let later = JSONValue.object(["field": .array([.number(1), .null])])
+    try pages[0].set(["later"], to: later)
+    try pages[0].set(["margins", "later"], to: later)
+    root["pageStyles"] = .array(pages)
+    try root["basedOn"]!.set(["later"], to: later)
+    let body = try #require(root["styles"]?["assignments"]?["body"])
+    try root["styles"]!.set(["assignments", "later.part"], to: body)
+
+    var style = try StyleDocument.open(JSONEncoder().encode(JSONValue.object(root)))
+    let compiled = try style.compile()
+    #expect(compiled.diagnostics.contains { $0.code == "role-unknown" && $0.severity == .warning && $0.subject == "later.part" })
+    #expect(try compiled.theme.styles == old.compile().theme.styles)
+
+    // Changed and saved in a folder.
+    let library = StyleDocumentLibrary(root: temporaryFolder())
+    defer { try? FileManager.default.removeItem(at: library.root) }
+    _ = try library.add(style)
+    style.summary = "Changed"
+    var page = try #require(style.pageStyle)
+    page.margins.top = .mm(31)
+    style.setPageStyle(page)
+    try library.save(style)
+    let saved = try JSONValue(data: Data(contentsOf: library.url(of: style.id)))
+    guard case .array(let savedPages)? = saved["pageStyles"] else { return }
+    #expect(savedPages[0]["later"] == later)
+    #expect(savedPages[0]["margins"]?["later"] == later)
+    #expect(savedPages[0]["margins"]?["top"]?["value"] == .number(31))
+    #expect(saved["basedOn"]?["later"] == later)
+    #expect(saved["styles"]?["assignments"]?["later.part"] == body)
+    // A copy is based on another style, so what was said about the old one goes.
+    #expect(try JSONValue(data: style.customizedCopy().data())["basedOn"]?["later"] == nil)
+}
+
 @Test func damagedAndNewerFilesAreRefused() throws {
     guard case .object(let root) = try JSONValue(data: petrol().data()) else { return }
     func open(_ change: (inout [String: JSONValue]) throws -> Void) throws -> StyleDocument {

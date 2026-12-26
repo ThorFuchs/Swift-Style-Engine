@@ -106,6 +106,8 @@ They can change with a minor version until those packages reach 1.0.
 
 A new case of `DocumentStyleRole` is a minor version: documents get new parts, and each part needs a role. Give every `switch` over it a `default`. Raw values such as `heading.1` never change their meaning, and a style that was saved with an older version still opens.
 
+Every 1.x version opens the [style files](Docs/StyleDocument.md#what-stays-the-same) of every other one. The format `swift-styles.styledoc/1` is only added to, and an older app keeps what it doesn't know when it saves.
+
 ## Before adoption
 
 Qualify the supported Swift toolchains, the Apple UI products, the package graph and each consumer separately. Complete source-preserving interchange, document-scoped selection and the studio workflow before switching users. Existing packaged resolver examples are compatibility inputs. Validate new interchange against the appropriate DTCG 2025.10 schema. Avoid combining a legacy and a replacement package that offer the same module.

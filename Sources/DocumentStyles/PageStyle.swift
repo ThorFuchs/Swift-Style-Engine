@@ -456,6 +456,9 @@ public struct PageStyle: Codable, Equatable, Sendable, Identifiable {
     /// The pages of a part marked as index.
     public var index: PageSectionLayout
 
+    /// Fields of the JSON that this version doesn't know. A copy and an edited style keep them.
+    private var unknown = UnknownFields()
+
     public init(
         formatVersion: Int = 1, id: UUID = UUID(), revision: Int = 0,
         origin: ThemeOrigin = .personal, name: String, summary: String = "", paper: PagePaper,
@@ -517,10 +520,25 @@ public struct PageStyle: Codable, Equatable, Sendable, Identifiable {
             opener: value(.opener), blank: value(.blank),
             landscape: container.decodeIfPresent(PageSectionLayout.self, forKey: .landscape) ?? .init(),
             index: container.decodeIfPresent(PageSectionLayout.self, forKey: .index) ?? .init())
+        unknown = try UnknownFields(from: decoder, known: .pageStyle)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        if unknown.isEmpty {
+            try encodeKnown(to: encoder)
+        } else {
+            try unknown.encode(with: Known(style: self), to: encoder)
+        }
+    }
+
+    /// The style without the fields this version doesn't know.
+    private struct Known: Encodable {
+        let style: PageStyle
+        func encode(to encoder: any Encoder) throws { try style.encodeKnown(to: encoder) }
     }
 
     /// Writes the parts of format 2 only if they say something.
-    public func encode(to encoder: any Encoder) throws {
+    private func encodeKnown(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(max(formatVersion, neededFormatVersion), forKey: .formatVersion)
         try container.encode(id, forKey: .id)
@@ -772,7 +790,8 @@ public struct PageStyle: Codable, Equatable, Sendable, Identifiable {
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         let style = try validated()
         var data = Data("page-style/\(style.formatVersion)\n".utf8)
-        data.append(try encoder.encode(style))
+        // What this version doesn't know has no effect on its pages.
+        data.append(try encoder.encode(Known(style: style)))
         return SHA256Digest.hex(of: data)
     }
 
