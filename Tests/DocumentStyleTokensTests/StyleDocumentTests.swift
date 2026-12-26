@@ -161,6 +161,108 @@ private func canonical(_ theme: StyleTheme) -> StyleTheme {
     #expect(try StyleDocument.decode(style.data()).data() == style.data())
 }
 
+/// A file of a later 1.x: the same format with more fields and a role that this version doesn't have.
+@Test func aFileWithAdditionsOpensAndKeepsThem() throws {
+    let old = try petrol().customizedCopy()
+    guard case .object(var root) = try JSONValue(data: old.data()), case .array(var pages)? = root["pageStyles"] else { return }
+    let later = JSONValue.object(["field": .array([.number(1), .null])])
+    try pages[0].set(["later"], to: later)
+    try pages[0].set(["margins", "later"], to: later)
+    root["pageStyles"] = .array(pages)
+    try root["basedOn"]!.set(["later"], to: later)
+    let body = try #require(root["styles"]?["assignments"]?["body"])
+    try root["styles"]!.set(["assignments", "later.part"], to: body)
+
+    var style = try StyleDocument.open(JSONEncoder().encode(JSONValue.object(root)))
+    let compiled = try style.compile()
+    #expect(compiled.diagnostics.contains { $0.code == "role-unknown" && $0.severity == .warning && $0.subject == "later.part" })
+    #expect(try compiled.theme.styles == old.compile().theme.styles)
+
+    // Changed and saved in a folder.
+    let library = StyleDocumentLibrary(root: temporaryFolder())
+    defer { try? FileManager.default.removeItem(at: library.root) }
+    _ = try library.add(style)
+    style.summary = "Changed"
+    var page = try #require(style.pageStyle)
+    page.margins.top = .mm(31)
+    style.setPageStyle(page)
+    try library.save(style)
+    let saved = try JSONValue(data: Data(contentsOf: library.url(of: style.id)))
+    guard case .array(let savedPages)? = saved["pageStyles"] else { return }
+    #expect(savedPages[0]["later"] == later)
+    #expect(savedPages[0]["margins"]?["later"] == later)
+    #expect(savedPages[0]["margins"]?["top"]?["value"] == .number(31))
+    #expect(saved["basedOn"]?["later"] == later)
+    #expect(saved["styles"]?["assignments"]?["later.part"] == body)
+    // A copy is based on another style, so what was said about the old one goes.
+    #expect(try JSONValue(data: style.customizedCopy().data())["basedOn"]?["later"] == nil)
+}
+
+@Test func additionsStayWithTheirPageStyle() throws {
+    let builtins = [BuiltinPageStyles.a4Report, BuiltinPageStyles.letterReport, BuiltinPageStyles.book]
+    var plain = try petrol()
+    plain.pageStyles = builtins
+    guard case .object(var root) = try JSONValue(data: plain.data()), case .array(var pages)? = root["pageStyles"] else { return }
+    for index in pages.indices { try pages[index].set(["later"], to: .string(builtins[index].name)) }
+    root["pageStyles"] = .array(pages)
+    var style = try StyleDocument.open(JSONEncoder().encode(JSONValue.object(root)))
+    func additions(_ style: StyleDocument) throws -> [String?] {
+        guard case .array(let pages)? = try JSONValue(data: style.data())["pageStyles"] else { return [] }
+        for (page, value) in zip(style.pageStyles, pages) { #expect(value["id"]?.stringValue == page.id.uuidString) }
+        return pages.map { $0["later"]?.stringValue }
+    }
+
+    style.pageStyles.reverse()
+    style = try StyleDocument.open(style.data())
+    #expect(try additions(style) == builtins.reversed().map(\.name))
+    style.pageStyles.removeAll { $0.id == BuiltinPageStyles.letterReport.id }
+    style = try StyleDocument.open(style.data())
+    #expect(try additions(style) == [BuiltinPageStyles.book.name, BuiltinPageStyles.a4Report.name])
+    // The same page style added again is a new one.
+    style.setPageStyle(BuiltinPageStyles.letterReport)
+    #expect(try additions(style) == [BuiltinPageStyles.book.name, BuiltinPageStyles.a4Report.name, nil])
+}
+
+@Test func digestsStayAsTheyWereAndCountAdditions() throws {
+    var style = try petrol()
+    style.id = try #require(UUID(uuidString: "5E0C2B0A-0000-4000-8000-000000000001"))
+    // Computed with 0.12.0. Another value would make every stored history worthless.
+    #expect(try style.contentDigest() == "1a552bd193653288b7453d8668355280611e12bd5e709a63ee9e03bb90361faa")
+    guard case .object(var root) = try JSONValue(data: style.data()), case .array(var pages)? = root["pageStyles"] else { return }
+    try pages[0].set(["later"], to: .number(1))
+    root["pageStyles"] = .array(pages)
+    let extended = try StyleDocument.open(JSONEncoder().encode(JSONValue.object(root)))
+    #expect(try extended.contentDigest() != style.contentDigest())
+    #expect(try extended.pageStyle?.pageIdentity() == style.pageStyle?.pageIdentity())
+}
+
+@Test func aFileOfALaterFormatIsNeverOverwritten() throws {
+    let library = StyleDocumentLibrary(root: temporaryFolder())
+    defer { try? FileManager.default.removeItem(at: library.root) }
+    let style = try library.save(petrol())
+    let file = library.url(of: style.id)
+    let original = try JSONValue(data: Data(contentsOf: file))
+    let changes: [(inout [String: JSONValue]) throws -> Void] = [
+        { $0["format"] = .string("swift-styles.styledoc/2") },
+        { try $0["styles"]!.set(["format"], to: .string("swift-styles.stylesheet/3")) },
+        {
+            guard case .array(var pages)? = $0["pageStyles"] else { return }
+            try pages[0].set(["formatVersion"], to: .number(3))
+            $0["pageStyles"] = .array(pages)
+        },
+    ]
+    for change in changes {
+        guard case .object(var root) = original else { return }
+        try change(&root)
+        let later = try JSONEncoder().encode(JSONValue.object(root))
+        try later.write(to: file)
+        #expect(throws: StyleDocumentError.self) { try library.save(style) }
+        #expect(throws: StyleDocumentError.self) { try library.add(style, replacing: true) }
+        #expect(try Data(contentsOf: file) == later)
+        #expect(library.unreadableFiles() == [file.lastPathComponent])
+    }
+}
+
 @Test func damagedAndNewerFilesAreRefused() throws {
     guard case .object(let root) = try JSONValue(data: petrol().data()) else { return }
     func open(_ change: (inout [String: JSONValue]) throws -> Void) throws -> StyleDocument {
