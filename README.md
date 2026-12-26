@@ -1,6 +1,6 @@
 # Swift-Styles
 
-Development snapshot for a modular Swift style package. The first path goes from a local DTCG resolver through a document role to a resolved type scale and a font request. The model stays independent of SwiftUI and installed fonts.
+A modular Swift style package. The first path goes from a local DTCG resolver through a document role to a resolved type scale and a font request. The model stays independent of SwiftUI and installed fonts.
 
 | Import | Use |
 |---|---|
