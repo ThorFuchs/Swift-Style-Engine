@@ -61,6 +61,7 @@ Scripts/check-latex-theme.sh <out-dir>
 Scripts/check-office-theme.sh <out-dir>
 Scripts/compare-designtokens.sh <Swift-DesignTokens checkout at 0.3.0> <work-dir>
 Scripts/check-media-clients.sh <Swift-Illustrations checkout> <Swift-Stickers checkout> <work-dir>
+Scripts/check-consumers.sh draw <released|baseline|candidate> <work-dir> # Swift 6.4, see Docs/Consumers.md
 ```
 
 Build the `FontResolution` trait in its own `--scratch-path`. A shared `.build` makes `canImport(Typography)` true in a later default build. [Docs/Petrol](Docs/Petrol/README.md) records the first path from a DTCG source to rendered CSS and Typst output.
