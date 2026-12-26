@@ -20,6 +20,7 @@ Views without pages ignore the page style. `CSSThemeProjector` and `TypstThemePr
 - `bleed` is how far backgrounds go beyond the cut edge, for a print shop. It is zero unless a style sets it. All other lengths count from the cut edge.
 - `landscape` and `index` say how the pages of [marked parts](#landscape-pages-and-an-index) differ from the base page.
 - `validated()` names the part that isn't valid. The JSON has its own `formatVersion`. A style with `bleed`, `landscape` or `index` has version 2 and needs 0.6. All others keep version 1, their JSON and their `pageIdentity`.
+- Fields that this version doesn't know stay when the style is edited and saved. They don't count for `pageIdentity`, because they don't change the pages here.
 
 `BuiltinPageStyles` has an A4 report, a US Letter report and a 170 × 240 mm book.
 

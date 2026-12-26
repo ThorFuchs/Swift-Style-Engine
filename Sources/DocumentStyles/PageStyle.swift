@@ -426,35 +426,43 @@ public struct PageStyle: Codable, Equatable, Sendable, Identifiable {
     public var name: String
     public var summary: String
 
-    public var paper: PagePaper
+    public var paper: PagePaper { didSet { dropUnknown(in: .paper, of: paper) } }
     public var orientation: PageOrientation
     public var sides: PageSides
     public var binding: PageBinding
-    public var margins: PageMargins
-    public var columns: PageColumns
+    public var margins: PageMargins { didSet { dropUnknown(in: .margins, of: margins) } }
+    public var columns: PageColumns { didSet { dropUnknown(in: .columns, of: columns) } }
     public var chapterStart: PageChapterStart
-    public var numbering: PageNumbering
+    public var numbering: PageNumbering { didSet { dropUnknown(in: .numbering, of: numbering) } }
     public var background: PageColor
-    public var header: PageRunningText?
-    public var footer: PageRunningText?
+    public var header: PageRunningText? { didSet { dropUnknown(in: .header, of: header) } }
+    public var footer: PageRunningText? { didSet { dropUnknown(in: .footer, of: footer) } }
     /// The space between the header and the text.
-    public var headerGap: PageLength
+    public var headerGap: PageLength { didSet { dropUnknown(in: .headerGap, of: headerGap) } }
     /// The space between the text and the footer.
-    public var footerGap: PageLength
-    public var watermark: PageWatermark?
+    public var footerGap: PageLength { didSet { dropUnknown(in: .footerGap, of: footerGap) } }
+    public var watermark: PageWatermark? { didSet { dropUnknown(in: .watermark, of: watermark) } }
     /// How far backgrounds go beyond the cut edge of the paper. Zero makes a
     /// page as large as the paper, for screens and office printers.
-    public var bleed: PageLength
+    public var bleed: PageLength { didSet { dropUnknown(in: .bleed, of: bleed) } }
 
-    public var cover: PageCover
+    public var cover: PageCover { didSet { dropUnknown(in: .cover, of: cover) } }
     /// The first page of a chapter that starts a new page.
-    public var opener: PageVariant
+    public var opener: PageVariant { didSet { dropUnknown(in: .opener, of: opener) } }
     /// A page left empty so that a chapter starts on recto.
-    public var blank: PageVariant
+    public var blank: PageVariant { didSet { dropUnknown(in: .blank, of: blank) } }
     /// The pages of a part marked as landscape.
-    public var landscape: PageSectionLayout
+    public var landscape: PageSectionLayout { didSet { dropUnknown(in: .landscape, of: landscape) } }
     /// The pages of a part marked as index.
-    public var index: PageSectionLayout
+    public var index: PageSectionLayout { didSet { dropUnknown(in: .index, of: index) } }
+
+    /// Fields of the JSON that this version doesn't know. A copy and an edited style keep them.
+    private var unknown = UnknownFields()
+
+    /// A removed part takes its unknown fields with it, so that a new one in its place doesn't get them.
+    private mutating func dropUnknown(in key: CodingKeys, of value: (some Encodable)?) {
+        unknown.keepOnly(in: key.rawValue, of: value)
+    }
 
     public init(
         formatVersion: Int = 1, id: UUID = UUID(), revision: Int = 0,
@@ -517,10 +525,25 @@ public struct PageStyle: Codable, Equatable, Sendable, Identifiable {
             opener: value(.opener), blank: value(.blank),
             landscape: container.decodeIfPresent(PageSectionLayout.self, forKey: .landscape) ?? .init(),
             index: container.decodeIfPresent(PageSectionLayout.self, forKey: .index) ?? .init())
+        unknown = try UnknownFields(from: decoder, known: .pageStyle)
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        if unknown.isEmpty {
+            try encodeKnown(to: encoder)
+        } else {
+            try unknown.encode(with: Known(style: self), to: encoder)
+        }
+    }
+
+    /// The style without the fields this version doesn't know.
+    private struct Known: Encodable {
+        let style: PageStyle
+        func encode(to encoder: any Encoder) throws { try style.encodeKnown(to: encoder) }
     }
 
     /// Writes the parts of format 2 only if they say something.
-    public func encode(to encoder: any Encoder) throws {
+    private func encodeKnown(to encoder: any Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(max(formatVersion, neededFormatVersion), forKey: .formatVersion)
         try container.encode(id, forKey: .id)
@@ -772,7 +795,8 @@ public struct PageStyle: Codable, Equatable, Sendable, Identifiable {
         encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
         let style = try validated()
         var data = Data("page-style/\(style.formatVersion)\n".utf8)
-        data.append(try encoder.encode(style))
+        // What this version doesn't know has no effect on its pages.
+        data.append(try encoder.encode(Known(style: style)))
         return SHA256Digest.hex(of: data)
     }
 

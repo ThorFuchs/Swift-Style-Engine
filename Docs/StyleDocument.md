@@ -22,9 +22,22 @@ let css = CSSThemeProjector.stylesheet(for: compiled.resolved, mode: .light)
 | `pageStyles`, `pageStyle` | Page styles, and the ID of the one documents start with. |
 
 - Fonts and images are named, never embedded. The file has no address to load them from.
-- Fields that this version doesn't know stay in the file. Inside a page style they don't; a page style from a later format is refused.
+- Fields that this version doesn't know stay in the file, also inside a page style and after an edit. They belong to their page style by its ID, whatever the order, and go only with the part they belong to. A new part in the place of a removed one starts without them.
+- A text in a header or footer has no ID. If its words change, it counts as a new one and starts without them too.
 - A file from a later format is refused with `newerFormat` and left alone. So is a style with errors.
 - The same style always gives the same bytes. `contentDigest()` leaves out the revision and the history.
+
+## What stays the same
+
+From 1.0.0 on, every 1.x version opens every `swift-styles.styledoc/1` file that any other 1.x version wrote.
+
+- 1.x only adds to the format: new optional fields and new roles. An existing field keeps its name and its meaning, and none becomes required.
+- An older app opens such a file, leaves out what it doesn't know and keeps it when it saves. For an assignment to a role it doesn't have, `compile()` gives the warning `role-unknown`.
+- The style sheet inside stays at `/2` or below and the page styles at `formatVersion` 2 or below.
+- A new value for an existing field, such as another paper name, would be refused by older versions. It therefore comes only as a new field beside the old one.
+- Anything else needs `styledoc/2` and a new major version, which still opens `/1`.
+
+Files from 0.8.0 and later are `styledoc/1` too and open the same way.
 
 ## Older files
 

@@ -257,4 +257,103 @@ struct Format5Tests {
         #expect(before.diagnostics == after.diagnostics)
         #expect(before.styleIdentity != after.styleIdentity)
     }
+
+    /// Puts a field that no version knows into every object of a JSON value.
+    private func extended(_ value: Any, depth: Int = 0) -> Any {
+        if let list = value as? [Any] { return list.map { extended($0, depth: depth) } }
+        guard var object = value as? [String: Any] else { return value }
+        for (name, inner) in object { object[name] = extended(inner, depth: depth + 1) }
+        object["later"] = ["depth": depth, "list": [1, 2.5, "a", true, NSNull()]] as [String: Any]
+        return object
+    }
+
+    private func object(_ data: Data) throws -> NSDictionary {
+        try #require(try JSONSerialization.jsonObject(with: data) as? NSDictionary)
+    }
+
+    /// A style with every part a page style can have.
+    private func fullStyle() -> PageStyle {
+        let band = PageBand(inside: [.text("A"), .pageNumber], center: [.text("B")], outside: [.text("C"), .text("D")])
+        let text = PageRunningText(band, verso: band)
+        let watermark = PageWatermark(text: "Draft")
+        let variant = PageVariant(header: .value(text), footer: .value(text), watermark: .value(watermark))
+        var style = BuiltinPageStyles.book.customizedCopy()
+        style.paper = .custom(width: .mm(180), height: .mm(250))
+        style.header = text
+        style.footer = text
+        style.watermark = watermark
+        style.bleed = .mm(3)
+        style.cover = PageCover(margins: style.margins)
+        style.opener = variant
+        style.blank = variant
+        style.landscape = PageSectionLayout(margins: style.margins, columns: PageColumns(count: 2, gap: .mm(6)))
+        style.index = style.landscape
+        return style
+    }
+
+    @Test func aSavedStyleKeepsWhatItDoesNotKnow() throws {
+        let plain = fullStyle()
+        let json = try JSONSerialization.data(withJSONObject: extended(object(plain.jsonData())))
+        let style = try PageStyle.decode(json)
+        #expect(try object(style.jsonData()) == object(json))
+        #expect(try PageStyle.decode(style.jsonData()) == style)
+        // The pages are the same, so documents made with either count as equal.
+        #expect(try style.pageIdentity() == plain.pageIdentity())
+
+        // Through the studio and a folder: edited parts keep theirs, a removed part takes its fields with it.
+        let library = PageStyleLibrary(root: FileManager.default.temporaryDirectory.appendingPathComponent("page-\(UUID())"))
+        defer { try? FileManager.default.removeItem(at: library.root) }
+        var draft = PageStyleDraft(try library.save(style), saved: nil)
+        draft.edit {
+            $0.margins.top = .mm(31)
+            $0.header?.recto.inside = [.pageNumber, .text("A")]
+            $0.header?.recto.center = [.text("New")]
+            $0.watermark = nil
+        }
+        let saved = try object(library.save(draft.style).jsonData())
+        let read = try object(Data(contentsOf: library.url(of: style.id)))
+        #expect(read == saved)
+        #expect(saved["later"] != nil)
+        let top = try #require((saved["margins"] as? NSDictionary)?["top"] as? NSDictionary)
+        #expect(top["value"] as? Double == 31)
+        #expect(top["later"] != nil)
+        let recto = try #require((saved["header"] as? NSDictionary)?["recto"] as? NSDictionary)
+        #expect(((recto["inside"] as? [Any])?.last as? NSDictionary)?["later"] != nil)
+        #expect(recto["center"] as? NSArray == [["text": "New"]])
+        #expect(saved["watermark"] == nil)
+    }
+
+    @Test func aRemovedPartDoesNotComeBack() throws {
+        let plain = fullStyle()
+        var style = try PageStyle.decode(JSONSerialization.data(withJSONObject: extended(object(plain.jsonData()))))
+        let opened = style
+        style.watermark = nil
+        style.watermark = plain.watermark
+        style.cover.margins = nil
+        style.cover.margins = plain.margins
+        style.opener.header = .remove
+        style.opener.header = plain.opener.header
+        style.header?.recto.outside = [.text("D")]
+        style.header?.recto.outside = [.text("D"), .text("C")]
+        style.paper = .named(.a4)
+        style.paper = plain.paper
+        let saved = try object(style.jsonData()), new = try object(plain.jsonData())
+        #expect(saved["watermark"] as? NSDictionary == new["watermark"] as? NSDictionary)
+        let cover = try #require(saved["cover"] as? NSDictionary)
+        #expect(cover["margins"] as? NSDictionary == (new["cover"] as? NSDictionary)?["margins"] as? NSDictionary)
+        #expect(cover["later"] != nil)
+        #expect((saved["opener"] as? NSDictionary)?["header"] as? NSDictionary
+            == (new["opener"] as? NSDictionary)?["header"] as? NSDictionary)
+        #expect((saved["paper"] as? NSDictionary)?["width"] as? NSDictionary == (new["paper"] as? NSDictionary)?["width"] as? NSDictionary)
+        // “D” was there all the time, “C” is new.
+        let texts = try #require(((saved["header"] as? NSDictionary)?["recto"] as? NSDictionary)?["outside"] as? [NSDictionary])
+        #expect(texts.map { $0["text"] as? String } == ["D", "C"])
+        #expect(texts.map { $0["later"] != nil } == [true, false])
+
+        // Undo brings a removed part back with everything it had.
+        var draft = PageStyleDraft(opened, saved: opened)
+        draft.edit { $0.watermark = nil }
+        draft.undo()
+        #expect(draft.style == opened && !draft.hasChanges)
+    }
 }

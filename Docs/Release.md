@@ -3,7 +3,9 @@
 State of the first release candidate on `main` (issue #2) and what tagging it still needs. Nothing here
 tags, publishes or changes another repository.
 
-**1.0.0**: [release notes](Releases/1.0.0.md) with the code of 0.12.0 and the promise of semantic versioning.
+**1.0.0**: [release notes](Releases/1.0.0.md) with the code of 0.12.1, semantic versioning and the promise for style files.
+
+**0.12.1**: [release notes](Releases/0.12.1.md) with style files that keep what a later version added.
 
 **0.12.0**: [release notes](Releases/0.12.0.md) with a preview of its own for a host of the gradient editor.
 

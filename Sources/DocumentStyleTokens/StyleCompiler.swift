@@ -654,7 +654,9 @@ private struct Compiler {
         }
         for (roleID, styleName) in sheet.assignments.sorted(by: { $0.key < $1.key }) {
             guard let role = DocumentStyleRole(rawValue: roleID) else {
-                error("role-unknown", roleID, "not a role of the document profile")
+                // A later version may have written it. The style sheet keeps the assignment.
+                diagnostics.append(StyleDiagnostic(
+                    .warning, "role-unknown", subject: roleID, "not a role that this version knows; it is left out"))
                 continue
             }
             guard role != .paper else {
