@@ -322,4 +322,38 @@ struct Format5Tests {
         #expect(recto["center"] as? NSArray == [["text": "New"]])
         #expect(saved["watermark"] == nil)
     }
+
+    @Test func aRemovedPartDoesNotComeBack() throws {
+        let plain = fullStyle()
+        var style = try PageStyle.decode(JSONSerialization.data(withJSONObject: extended(object(plain.jsonData()))))
+        let opened = style
+        style.watermark = nil
+        style.watermark = plain.watermark
+        style.cover.margins = nil
+        style.cover.margins = plain.margins
+        style.opener.header = .remove
+        style.opener.header = plain.opener.header
+        style.header?.recto.outside = [.text("D")]
+        style.header?.recto.outside = [.text("D"), .text("C")]
+        style.paper = .named(.a4)
+        style.paper = plain.paper
+        let saved = try object(style.jsonData()), new = try object(plain.jsonData())
+        #expect(saved["watermark"] as? NSDictionary == new["watermark"] as? NSDictionary)
+        let cover = try #require(saved["cover"] as? NSDictionary)
+        #expect(cover["margins"] as? NSDictionary == (new["cover"] as? NSDictionary)?["margins"] as? NSDictionary)
+        #expect(cover["later"] != nil)
+        #expect((saved["opener"] as? NSDictionary)?["header"] as? NSDictionary
+            == (new["opener"] as? NSDictionary)?["header"] as? NSDictionary)
+        #expect((saved["paper"] as? NSDictionary)?["width"] as? NSDictionary == (new["paper"] as? NSDictionary)?["width"] as? NSDictionary)
+        // “D” was there all the time, “C” is new.
+        let texts = try #require(((saved["header"] as? NSDictionary)?["recto"] as? NSDictionary)?["outside"] as? [NSDictionary])
+        #expect(texts.map { $0["text"] as? String } == ["D", "C"])
+        #expect(texts.map { $0["later"] != nil } == [true, false])
+
+        // Undo brings a removed part back with everything it had.
+        var draft = PageStyleDraft(opened, saved: opened)
+        draft.edit { $0.watermark = nil }
+        draft.undo()
+        #expect(draft.style == opened && !draft.hasChanges)
+    }
 }

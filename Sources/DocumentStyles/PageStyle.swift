@@ -426,38 +426,43 @@ public struct PageStyle: Codable, Equatable, Sendable, Identifiable {
     public var name: String
     public var summary: String
 
-    public var paper: PagePaper
+    public var paper: PagePaper { didSet { dropUnknown(in: .paper, of: paper) } }
     public var orientation: PageOrientation
     public var sides: PageSides
     public var binding: PageBinding
-    public var margins: PageMargins
-    public var columns: PageColumns
+    public var margins: PageMargins { didSet { dropUnknown(in: .margins, of: margins) } }
+    public var columns: PageColumns { didSet { dropUnknown(in: .columns, of: columns) } }
     public var chapterStart: PageChapterStart
-    public var numbering: PageNumbering
+    public var numbering: PageNumbering { didSet { dropUnknown(in: .numbering, of: numbering) } }
     public var background: PageColor
-    public var header: PageRunningText?
-    public var footer: PageRunningText?
+    public var header: PageRunningText? { didSet { dropUnknown(in: .header, of: header) } }
+    public var footer: PageRunningText? { didSet { dropUnknown(in: .footer, of: footer) } }
     /// The space between the header and the text.
-    public var headerGap: PageLength
+    public var headerGap: PageLength { didSet { dropUnknown(in: .headerGap, of: headerGap) } }
     /// The space between the text and the footer.
-    public var footerGap: PageLength
-    public var watermark: PageWatermark?
+    public var footerGap: PageLength { didSet { dropUnknown(in: .footerGap, of: footerGap) } }
+    public var watermark: PageWatermark? { didSet { dropUnknown(in: .watermark, of: watermark) } }
     /// How far backgrounds go beyond the cut edge of the paper. Zero makes a
     /// page as large as the paper, for screens and office printers.
-    public var bleed: PageLength
+    public var bleed: PageLength { didSet { dropUnknown(in: .bleed, of: bleed) } }
 
-    public var cover: PageCover
+    public var cover: PageCover { didSet { dropUnknown(in: .cover, of: cover) } }
     /// The first page of a chapter that starts a new page.
-    public var opener: PageVariant
+    public var opener: PageVariant { didSet { dropUnknown(in: .opener, of: opener) } }
     /// A page left empty so that a chapter starts on recto.
-    public var blank: PageVariant
+    public var blank: PageVariant { didSet { dropUnknown(in: .blank, of: blank) } }
     /// The pages of a part marked as landscape.
-    public var landscape: PageSectionLayout
+    public var landscape: PageSectionLayout { didSet { dropUnknown(in: .landscape, of: landscape) } }
     /// The pages of a part marked as index.
-    public var index: PageSectionLayout
+    public var index: PageSectionLayout { didSet { dropUnknown(in: .index, of: index) } }
 
     /// Fields of the JSON that this version doesn't know. A copy and an edited style keep them.
     private var unknown = UnknownFields()
+
+    /// A removed part takes its unknown fields with it, so that a new one in its place doesn't get them.
+    private mutating func dropUnknown(in key: CodingKeys, of value: (some Encodable)?) {
+        unknown.keepOnly(in: key.rawValue, of: value)
+    }
 
     public init(
         formatVersion: Int = 1, id: UUID = UUID(), revision: Int = 0,

@@ -57,7 +57,7 @@ public struct StyleDocument: Equatable, Sendable, Identifiable {
     public var summary: String
     public var category: String
     /// The style this one was copied from.
-    public var basedOn: ThemeBasedOn?
+    public var basedOn: ThemeBasedOn? { didSet { if basedOn != origin?.basedOn { origin = nil } } }
     public var sources: StyleProjectSources
     public var pageStyles: [PageStyle]
     /// The ID of the page style that documents start with.
@@ -206,7 +206,7 @@ public struct StyleDocument: Equatable, Sendable, Identifiable {
         root["category"] = category.isEmpty ? nil : .string(category)
         root["basedOn"] = try basedOn.map { basedOn in
             let value = try JSONValue(data: encoder.encode(basedOn))
-            guard let origin, origin.basedOn == basedOn, let members = value.objectValue else { return value }
+            guard let origin, let members = value.objectValue else { return value }
             return .object(origin.others.merging(members) { $1 })
         }
         root["tokens"] = sources.resolver

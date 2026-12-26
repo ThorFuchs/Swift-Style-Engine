@@ -22,7 +22,8 @@ let css = CSSThemeProjector.stylesheet(for: compiled.resolved, mode: .light)
 | `pageStyles`, `pageStyle` | Page styles, and the ID of the one documents start with. |
 
 - Fonts and images are named, never embedded. The file has no address to load them from.
-- Fields that this version doesn't know stay in the file, also inside a page style and after an edit. They go only with the part they belong to.
+- Fields that this version doesn't know stay in the file, also inside a page style and after an edit. They belong to their page style by its ID, whatever the order, and go only with the part they belong to. A new part in the place of a removed one starts without them.
+- A text in a header or footer has no ID. If its words change, it counts as a new one and starts without them too.
 - A file from a later format is refused with `newerFormat` and left alone. So is a style with errors.
 - The same style always gives the same bytes. `contentDigest()` leaves out the revision and the history.
 

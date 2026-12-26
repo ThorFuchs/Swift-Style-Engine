@@ -62,6 +62,43 @@ struct UnknownFields: Equatable, Sendable {
         }
     }
 
+    /// Forgets the fields of the objects that the new value of a field no longer has.
+    mutating func keepOnly(in name: String, of content: (some Encodable)?) {
+        guard let unknown = members[name] else { return }
+        guard let content, let data = try? JSONEncoder().encode(content),
+              case .object(let object)? = try? JSONDecoder().decode(Value.self, from: data) else {
+            members[name] = nil
+            return
+        }
+        let kept = unknown.kept(in: object)
+        members[name] = kept.isEmpty ? nil : kept
+    }
+
+    private func kept(in object: [String: Value]) -> UnknownFields {
+        var result = self
+        for (name, unknown) in members {
+            guard case .object(let inner)? = object[name] else {
+                result.members[name] = nil
+                continue
+            }
+            let kept = unknown.kept(in: inner)
+            result.members[name] = kept.isEmpty ? nil : kept
+        }
+        for (name, found) in elements {
+            guard case .array(var list)? = object[name] else {
+                result.elements[name] = nil
+                continue
+            }
+            let kept = found.filter { element in
+                guard let index = list.firstIndex(of: element.content) else { return false }
+                list.remove(at: index)
+                return true
+            }
+            result.elements[name] = kept.isEmpty ? nil : kept
+        }
+        return result
+    }
+
     /// Writes `content` with these fields. The fields of an object that `content` no longer has are left out, and so are
     /// those of an object in a list that has changed.
     func encode(with content: some Encodable, to encoder: any Encoder) throws {
