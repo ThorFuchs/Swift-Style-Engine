@@ -229,6 +229,14 @@ public final class StyleStudioModel {
     /// The paint bindings of the resources document.
     public var paintBindings: [String] { (sources.resources["paints"]?.objectValue ?? [:]).keys.sorted() }
 
+    /// Asks iOS for the installed fonts the style names, then checks again which are missing.
+    public func requestInstalledFonts() async {
+        let families = sources.installedFamilies
+        guard !families.isEmpty else { return }
+        await InstalledFontCatalog.request(families)
+        preview = session.preview()
+    }
+
     /// The font selectors of the resources document, those that name only a family included.
     public var fontSelectors: [String] { sources.fontSelectors }
 

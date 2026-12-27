@@ -118,6 +118,18 @@ private func style(_ binding: FontFamilyBinding) throws -> StyleDocument {
     }
 }
 
+@Test func theSystemFontTakesThePlaceOfAFile() async throws {
+    var draft = StyleProjectDraft(sources: try Petrol.sources(), baseRevision: 1)
+    try draft.useInstalledFont("sans.source", family: "No Such Font 4711")
+    #expect(draft.sources.installedFamilies == ["No Such Font 4711"])
+    #expect(await InstalledFontCatalog.request(draft.sources.installedFamilies) == ["No Such Font 4711"])
+    try draft.useSystemFont("sans.source")
+    #expect(draft.sources.installedFamilies.isEmpty && draft.sources.fontBindings["sans.source"] == nil)
+    let compiled = try draft.sources.compile()
+    #expect(compiled.resolved.light.style(for: .body).font?.isSystem == true)
+    #expect(try compiled.checkInstalledFonts(nothing).isEmpty)
+}
+
 // MARK: The device
 
 @Test func theDeviceFindsItsFontsOnlyByTheirExactName() throws {

@@ -66,8 +66,8 @@ In the file it is an entry of `families`:
 - `InstalledFontCatalog.device` asks Core Text on Apple platforms and Fontconfig on Linux. A font that only the app itself
   registered doesn't count. Without Fontconfig the lookup throws `lookupUnavailable`.
 - iOS shows an app only the built-in fonts. For fonts a person installed, turn on the Fonts capability with “Use Installed
-  Fonts”, let the person choose in `UIFontPickerViewController`, and call `InstalledFontCatalog.requestInstalledFonts(_:)`
-  before the lookup.
+  Fonts”. Font Studio then shows Apple's font picker, and the studio and export views ask for the fonts of a style they open.
+  An app that draws a style itself calls `InstalledFontCatalog.request(_:)` with `sources.installedFamilies` first.
 - Apple's private names, which start with a dot, are refused. Use `.system()`.
 - Older versions open such a file and keep the field, but treat the name as a plain one and use the generic family instead.
 

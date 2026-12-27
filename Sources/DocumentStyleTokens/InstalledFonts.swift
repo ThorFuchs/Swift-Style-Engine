@@ -120,15 +120,30 @@ extension CompiledStyleProject {
     }
 }
 
+extension StyleProjectSources {
+    /// The families this style expects to be installed, by the names in the file.
+    public var installedFamilies: [String] {
+        Set(fontFamilies.values.filter { $0.installed == true }.compactMap(\.family)).sorted()
+    }
+}
+
 extension StyleProjectDraft {
     /// Sets a selector in a font that has to be installed. It takes the place of a bound file or another family.
     public mutating func useInstalledFont(_ selector: String, family name: String) throws {
+        try replaceFont(selector) { .installed(name, generic: $0, label: $1) }
+    }
+
+    /// Sets a selector in the device's own interface font. It takes the place of a bound file or another family.
+    public mutating func useSystemFont(_ selector: String) throws {
+        try replaceFont(selector) { .system(generic: $0, label: $1) }
+    }
+
+    private mutating func replaceFont(_ selector: String, with font: (GenericFontFamily, String?) -> FontFamilyBinding) throws {
         let family = sources.fontFamilies[selector]
         guard let generic = sources.fontBindings[selector]?.generic ?? family?.generic else {
             throw StyleProjectError.tokenNotFound(selector)
         }
-        let binding = FontFamilyBinding.installed(name, generic: generic, label: family?.label)
-        let value = try JSONValue(data: JSONEncoder().encode(binding))
+        let value = try JSONValue(data: JSONEncoder().encode(font(generic, family?.label)))
         try record {
             var families = $0.resources["families"]?.objectValue ?? [:]
             families[selector] = value

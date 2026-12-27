@@ -8,22 +8,21 @@ extension InstalledFontCatalog {
     /// The fonts installed on this device. A file that only this app registered doesn't count.
     ///
     /// On iOS these are the built-in fonts. For those a person installed, the app needs the Fonts capability with
-    /// “Use Installed Fonts” and calls ``requestInstalledFonts(_:)`` first.
+    /// “Use Installed Fonts” and calls ``request(_:)`` first.
     public static let device = InstalledFontCatalog(
-        lookup: { name in
-            let wanted = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: name] as CFDictionary)
-            // Without the mandatory attribute Core Text answers with a similar font.
-            let mandatory = Set([kCTFontFamilyNameAttribute as String]) as CFSet
-            let found = CTFontDescriptorCreateMatchingFontDescriptors(wanted, mandatory) as? [CTFontDescriptor] ?? []
-            return found.compactMap { face($0, family: name) }
-        },
+        lookup: { deviceFaces($0) },
         list: {
             let names = CTFontManagerCopyAvailableFontFamilyNames() as? [String] ?? []
-            return names.filter { name in
-                guard let faces = try? device.faces(of: name) else { return false }
-                return !faces.isEmpty
-            }
+            return names.filter { !deviceFaces($0).isEmpty }
         })
+
+    private static func deviceFaces(_ name: String) -> [InstalledFontFace] {
+        let wanted = CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: name] as CFDictionary)
+        // Without the mandatory attribute Core Text answers with a similar font.
+        let mandatory = Set([kCTFontFamilyNameAttribute as String]) as CFSet
+        let found = CTFontDescriptorCreateMatchingFontDescriptors(wanted, mandatory) as? [CTFontDescriptor] ?? []
+        return found.compactMap { face($0, family: name) }
+    }
 
     private static func face(_ descriptor: CTFontDescriptor, family: String) -> InstalledFontFace? {
         let font = CTFontCreateWithFontDescriptor(descriptor, 12, nil)
@@ -47,22 +46,6 @@ extension InstalledFontCatalog {
         let bytes = [UInt8](table.prefix(6))
         return Int(bytes[4]) << 8 | Int(bytes[5])
     }
-
-    #if os(iOS) || os(visionOS)
-    /// Asks iOS for fonts a person installed, so that ``device`` finds them until the app quits. Returns the names
-    /// that aren't installed. The app needs the Fonts capability with “Use Installed Fonts”.
-    public static func requestInstalledFonts(_ families: [String]) async -> [String] {
-        let wanted = families.map { CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: $0] as CFDictionary) }
-        return await withCheckedContinuation { continuation in
-            CTFontManagerRequestFonts(wanted as CFArray) { unresolved in
-                let missing = unresolved as? [CTFontDescriptor] ?? []
-                continuation.resume(returning: missing.compactMap {
-                    CTFontDescriptorCopyAttribute($0, kCTFontFamilyNameAttribute) as? String
-                })
-            }
-        }
-    }
-    #endif
 }
 #elseif canImport(Glibc)
 import Glibc
@@ -199,3 +182,26 @@ extension InstalledFontCatalog {
         lookup: { _ in throw InstalledFontError.lookupUnavailable }, list: { throw InstalledFontError.lookupUnavailable })
 }
 #endif
+
+extension InstalledFontCatalog {
+    /// Makes fonts a person installed on iOS known to this app until it quits, so that ``device`` finds them, and
+    /// returns the families that are still missing. The app needs the Fonts capability with “Use Installed Fonts”.
+    /// Other platforms have nothing to ask for and only look.
+    @discardableResult
+    public static func request(_ families: [String]) async -> [String] {
+        func missing() -> [String] { families.filter { (try? device.faces(of: $0))?.isEmpty ?? true } }
+        let wanted = missing()
+        #if os(iOS) || os(visionOS)
+        guard !wanted.isEmpty else { return [] }
+        await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
+            let descriptors = wanted.map {
+                CTFontDescriptorCreateWithAttributes([kCTFontFamilyNameAttribute: $0] as CFDictionary)
+            }
+            CTFontManagerRequestFonts(descriptors as CFArray) { _ in continuation.resume() }
+        }
+        return missing()
+        #else
+        return wanted
+        #endif
+    }
+}

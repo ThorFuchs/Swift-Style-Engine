@@ -429,8 +429,12 @@ private struct SelectorPicker: View {
             .accessibilityLabel("Installed font for \(selector)")
             .accessibilityIdentifier("font-studio.installed.\(selector)")
             .sheet(isPresented: $choosing) {
-                InstalledFontSheet(selector: selector) { name in
-                    if let name { style.edit { try $0.useInstalledFont(selector, family: name) } }
+                InstalledFontSheet(selector: selector) { choice in
+                    switch choice {
+                    case .family(let name): style.edit { try $0.useInstalledFont(selector, family: name) }
+                    case .system: style.edit { try $0.useSystemFont(selector) }
+                    case nil: break
+                    }
                     choosing = false
                 }
             }
@@ -447,63 +451,6 @@ private struct SelectorPicker: View {
             }
         }
         .accessibilityIdentifier("font-studio.selector.\(selector)")
-    }
-}
-
-/// The fonts installed on this device, for a style that names one instead of binding a file.
-private struct InstalledFontSheet: View {
-    let selector: String
-    /// The chosen family, or `nil` to cancel.
-    let choose: (String?) -> Void
-    @State private var families: [String]?
-    @State private var problem: String?
-    @State private var query = ""
-    @State private var selection: String?
-
-    private var shown: [String] {
-        (families ?? []).filter { query.isEmpty || $0.localizedStandardContains(query) }
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Installed Font for \(selector)").font(.headline)
-            TextField("Search installed fonts", text: $query)
-                .textFieldStyle(.roundedBorder)
-                .accessibilityIdentifier("font-studio.installed.search")
-            List(shown, id: \.self, selection: $selection) { name in
-                HStack {
-                    Text(name)
-                    Spacer()
-                    Text("Aa").font(.custom(name, size: 17)).accessibilityHidden(true)
-                }
-                .tag(name)
-            }
-            .overlay {
-                if let problem {
-                    ContentUnavailableView("No Fonts", systemImage: "textformat", description: Text(problem))
-                } else if families == nil {
-                    ProgressView()
-                }
-            }
-            Text("The style names the font and doesn’t contain it. On a device without it, the style can be edited but not exported.")
-                .font(.caption).foregroundStyle(.secondary)
-            HStack {
-                Spacer()
-                Button("Cancel", role: .cancel) { choose(nil) }.keyboardShortcut(.cancelAction)
-                Button("Use Font") { choose(selection) }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(selection.map { !shown.contains($0) } ?? true)
-            }
-        }
-        .padding()
-        .frame(minWidth: 380, minHeight: 440)
-        .task {
-            let found = await Task.detached { Result { try InstalledFontCatalog.device.families() } }.value
-            switch found {
-            case .success(let names): families = names
-            case .failure(let error): problem = error.localizedDescription
-            }
-        }
     }
 }
 

@@ -128,6 +128,8 @@ public struct StyleExportView: View {
         let style = style
         let settings = settings
         let page = hasPages ? pageStyles.first { $0.id == settings.pageStyle } : nil
+        // On iOS an app sees a font the person installed only after asking for it.
+        await InstalledFontCatalog.request(style.sources.installedFamilies)
         let result = await Task.detached {
             Result { try StyleExporter.export(style, as: settings.format, options: .init(mode: settings.mode, pageStyle: page)) }
         }.value
