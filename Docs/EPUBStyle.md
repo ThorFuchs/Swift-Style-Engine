@@ -19,7 +19,7 @@ Put the sheet after the default CSS of the EPUB writer. It sets only what the th
 
 ## Limits
 
-- Fonts are named, not included. Without the font on the device, the generic family shows.
+- Fonts are named, not included, and a pattern is a plain color. A [supplement](ThemeSupplement.md) brings both. Without the font on the device, the generic family shows.
 - A reading system can override colors, fonts and spacing with the reader's settings, and not every one reports a dark color scheme.
 - `ThemeTarget.css` answers for this sheet too, except for the measure of the body, which it leaves to the page.
 - Pages and running headers of a [page style](PageStyle.md) don't apply to reflowable books.
