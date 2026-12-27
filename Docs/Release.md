@@ -152,6 +152,7 @@ python3 Scripts/check-graph.py . fontresolution .build-fontresolution   # one Co
 | 12-ChartScales | Chart scale colours, with and without `FontResolution`; `Scripts/check-chart-scales.sh` compares them with the recorded values. |
 | 14-LaTeXTheme | A theme as a LaTeX package; `Scripts/check-latex-theme.sh` checks text, fonts and colors of the pages. |
 | 15-OfficeTheme | A theme as Word and OpenDocument styles; `Scripts/check-office-theme.sh` compares the pages with the same sample in HTML. |
+| 17-StableConsumers | Charts and a document with the engines, resolved by version; [Consumers.md](Consumers.md) compares two versions of Swift-Styles. |
 
 ## Migration notes for consumers
 
