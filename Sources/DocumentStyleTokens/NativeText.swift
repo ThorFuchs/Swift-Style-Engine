@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Native text output on Apple platforms with Core Text. Fonts are created from the verified files the
-// host passes in, never looked up by family name. 16 CSS px are 16 layout points in a native text view.
+// host passes in, never looked up by family name, except for fonts that a style names as installed. 16 CSS px are 16 layout points in a native text view.
 #if canImport(CoreText) && canImport(ImageIO)
 import CoreGraphics
 import CoreText
@@ -42,6 +42,8 @@ public struct NativeTextReport: Codable, Equatable, Sendable {
 public enum NativeTextError: Error, Equatable {
     case fontFileMissing(String)
     case fontFileUnreadable(String)
+    /// The installed family has no face of this weight and slant.
+    case installedFaceMissing(String)
     case unsupportedRole(String)
     case imageFailed
 }
@@ -76,10 +78,11 @@ public struct NativeTextLayout {
 
 extension CompiledStyleProject {
     /// Lays out `blocks` (role `heading.1` or `paragraph`, text with `**strong**` and `_emphasis_` spans) in `mode`.
-    /// `fontFiles` maps a bound face ID to the verified file; a missing file is an error, not a fallback.
+    /// `fontFiles` maps a bound face ID to the verified file; a missing file is an error, not a fallback. So is an
+    /// installed font that `installedFonts` lacks, or that has no face of the needed weight and slant.
     public func nativeText(
         mode: ThemeMode, blocks: [(role: DocumentStyleRole, text: String)], fontFiles: [String: URL],
-        width: Double = 480, margin: Double = 16
+        width: Double = 480, margin: Double = 16, installedFonts: InstalledFontCatalog = .device
     ) throws -> NativeTextLayout {
         let chosen = resolved.mode(mode)
         let pxPerRem = sheet.targets.css.pxPerRem
@@ -91,7 +94,23 @@ extension CompiledStyleProject {
             }
         }
         var fontCache: [String: CTFont] = [:]
+        let installedUses = self.installedFonts
         func font(for role: DocumentStyleRole, size: Double) throws -> CTFont {
+            if let use = installedUses.first(where: { $0.role == role }) {
+                let key = "installed:\(use.familyName)/\(use.weight)/\(use.italic)@\(size)"
+                if let cached = fontCache[key] { return cached }
+                let faces = try installedFonts.faces(of: use.familyName)
+                guard !faces.isEmpty else { throw InstalledFontError.notInstalled([use.familyName]) }
+                guard let face = faces.first(where: { $0.weight == use.weight && $0.italic == use.italic }) else {
+                    throw NativeTextError.installedFaceMissing("\(use.familyName) \(use.weight)\(use.italic ? " italic" : "")")
+                }
+                let created = CTFontCreateWithName(face.postScriptName as CFString, CGFloat(size), nil)
+                guard CTFontCopyPostScriptName(created) as String == face.postScriptName else {
+                    throw InstalledFontError.notInstalled([use.familyName])
+                }
+                fontCache[key] = created
+                return created
+            }
             guard let binding = faces.first(where: { $0.role == role })?.binding else {
                 throw NativeTextError.unsupportedRole(role.rawValue)
             }

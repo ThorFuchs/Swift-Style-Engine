@@ -407,6 +407,7 @@ private struct SelectorPicker: View {
     let style: StyleStudioModel
     let fonts: FontSessionModel
     let entries: [FontSelection.Entry]
+    @State private var choosing = false
 
     private var selection: Binding<String> {
         // Xcode's Swift 6.3.3 crashes when the method itself is the setter.
@@ -423,9 +424,26 @@ private struct SelectorPicker: View {
     }
 
     var body: some View {
+        picker
+        Button("Installed Font…") { choosing = true }
+            .accessibilityLabel("Installed font for \(selector)")
+            .accessibilityIdentifier("font-studio.installed.\(selector)")
+            .sheet(isPresented: $choosing) {
+                InstalledFontSheet(selector: selector) { choice in
+                    switch choice {
+                    case .family(let name): style.edit { try $0.useInstalledFont(selector, family: name) }
+                    case .system: style.edit { try $0.useSystemFont(selector) }
+                    case nil: break
+                    }
+                    choosing = false
+                }
+            }
+    }
+
+    private var picker: some View {
         Picker(selector, selection: selection) {
-            if style.sources.fontFamilies[selector] != nil {
-                Text("\(style.session.draft.familyName(of: selector) ?? "Family of the style") · no file").tag("")
+            if let family = style.sources.fontFamilies[selector] {
+                Text("\(style.session.draft.familyName(of: selector) ?? "Family of the style") · \(family.installed == true ? "installed" : "no file")").tag("")
             }
             ForEach(entries, id: \.face) { entry in
                 Text("\(entry.face.familyName) \(entry.face.weight) \(entry.face.style) · \(entry.face.sha256.prefix(8))")

@@ -187,6 +187,8 @@ public struct CompiledStyleProject: Sendable {
     public var faces: [FaceUse]
     public var tiles: [TileUse]
     public var diagnostics: [StyleDiagnostic]
+    /// The families that have to be installed where the style is used. ``checkInstalledFonts(_:)`` looks them up.
+    public internal(set) var installedFamilies: Set<String> = []
 }
 
 extension CompiledStyleProject {
@@ -208,6 +210,9 @@ extension CompiledStyleProject {
         try compiler.resolveModes(resolver)
         compiler.readSource(resolver)
         try compiler.build(catalog: catalog ?? TileCatalog.bundled())
+        for name in compiler.installedFamilies.intersection(compiler.families.keys).sorted() {
+            compiler.error("installed-font-ambiguous", name, "one style uses the installed font and another a file of the same name")
+        }
         let diagnostics = compiler.diagnostics
         if diagnostics.contains(where: { $0.severity == .error }) { throw StyleCompileError.failed(diagnostics) }
         var theme = compiler.theme()
@@ -232,7 +237,8 @@ extension CompiledStyleProject {
             name: sheet.name, profile: sheet.profile, sheet: sheet, resources: resources, tokens: compiler.tokens,
             theme: theme, resolved: resolved, roles: compiler.roles, fonts: compiler.fontUses,
             families: compiler.families, faces: faces,
-            tiles: compiler.tileUses, diagnostics: findings.sorted { ($0.subject, $0.code) < ($1.subject, $1.code) })
+            tiles: compiler.tileUses, diagnostics: findings.sorted { ($0.subject, $0.code) < ($1.subject, $1.code) },
+            installedFamilies: compiler.installedFamilies)
     }
 }
 
@@ -248,6 +254,12 @@ extension CompiledStyleProject {
         }
     }
 
+    /// Whether a role sets text in the text family. Math faces belong to the math provider.
+    static func setsText(_ role: DocumentStyleRole) -> Bool {
+        (role.properties.contains(.font) || role.properties.contains(.weight) || role == .strikethrough)
+            && role != .inlineMath && role != .displayMath
+    }
+
     /// One face use for every role that sets text in a bound family.
     fileprivate static func faceUses(_ resolved: ResolvedTheme, families: [String: [String: FontResourceBinding]]) -> [FaceUse] {
         let light = resolved.light
@@ -255,12 +267,7 @@ extension CompiledStyleProject {
         var result: [FaceUse] = []
         for style in light.styles {
             let role = style.role
-            // Math faces belong to the math provider, not to the text family.
-            guard role.properties.contains(.font) || role.properties.contains(.weight) || role == .strikethrough,
-                  role != .inlineMath, role != .displayMath else {
-                continue
-            }
-            guard let family = (style.font ?? body.font)?.family, let faces = families[family] else { continue }
+            guard setsText(role), let family = (style.font ?? body.font)?.family, let faces = families[family] else { continue }
             let weight = Self.weight(of: style)
             let italic = style.text.slant == .italic
             let match = faces.sorted { $0.key < $1.key }.first {
@@ -332,6 +339,8 @@ private struct Compiler {
     var families: [String: [String: FontResourceBinding]] = [:]
     var tileUses: [TileUse] = []
     var palettes: [String: ThemePalette] = [:]
+    /// The families that have to be installed.
+    var installedFamilies: Set<String> = []
     /// The tokens as written, for their units and descriptions.
     var source: StudioTokens?
 
@@ -494,6 +503,13 @@ private struct Compiler {
         guard let family else {
             if binding.token == nil { error("font-binding-missing", selector, "names neither a token nor a family") }
             return nil
+        }
+        if binding.installed == true {
+            guard FontFamilyBinding.isInstallableName(family) else {
+                error("installed-font-name", selector, "“\(family)” is not the name of an installed font; the interface font is `system-ui` without `installed`")
+                return nil
+            }
+            installedFamilies.insert(family)
         }
         fonts[id] = ThemeFont(id: id, label: binding.label ?? selector, family: family, fallback: binding.generic)
         return id

@@ -39,6 +39,38 @@ From 1.0.0 on, every 1.x version opens every `swift-styles.styledoc/1` file that
 
 Files from 0.8.0 and later are `styledoc/1` too and open the same way.
 
+## Installed fonts
+
+A style can name a font that is installed on the device, beside the fonts of the catalog and a person's own files.
+
+```swift
+try draft.setFontFamily("font.body", .installed("Avenir Next"))     // any installed family, spaces included
+try draft.setFontFamily("font.body", .system())                     // the interface font, San Francisco on a Mac
+try draft.useInstalledFont("sans.source", family: "Avenir Next")    // also takes the place of a bound file
+```
+
+In the file it is an entry of `families`:
+
+```json
+"font.body": { "family": "Avenir Next", "generic": "sans-serif", "installed": true }
+```
+
+- The style holds the name, not the font. It is looked up where the style is used, by the exact family name.
+- If the font is missing, `StyleExporter` throws `InstalledFontError.notInstalled` with the name and writes nothing. So do
+  `typst(availableFamilies:)` and `nativeText`. The style still opens, compiles and can be edited, and Style Studio shows a warning.
+- An app that draws a compiled style itself, or passes on its `theme()`, calls `compiled.checkInstalledFonts()` first. A theme
+  holds only the name.
+- A missing weight or slant is the warning `installed-face-missing`. `nativeText` refuses it.
+- An exported file names the font. Whether it is there on the reader's device can't be checked, so CSS and Word files keep a
+  generic family for programs that don't have it.
+- `InstalledFontCatalog.device` asks Core Text on Apple platforms and Fontconfig on Linux. A font that only the app itself
+  registered doesn't count. Without Fontconfig the lookup throws `lookupUnavailable`.
+- iOS shows an app only the built-in fonts. For fonts a person installed, turn on the Fonts capability with “Use Installed
+  Fonts”. Font Studio then shows Apple's font picker, and the studio and export views ask for the fonts of a style they open.
+  An app that draws a style itself calls `InstalledFontCatalog.request(_:)` with `sources.installedFamilies` first.
+- Apple's private names, which start with a dot, are refused. Use `.system()`.
+- Older versions open such a file and keep the field, but treat the name as a plain one and use the generic family instead.
+
 ## Older files
 
 `StyleDocument.open(_:)` also takes

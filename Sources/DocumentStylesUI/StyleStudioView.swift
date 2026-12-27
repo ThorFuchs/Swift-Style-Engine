@@ -41,7 +41,7 @@ public struct StyleStudioView: View {
                 if isNarrow, columns != .detailOnly { showInspector = false }
             }
         #else
-        columns
+        columns.task { await model.requestInstalledFonts() }
         #endif
     }
 

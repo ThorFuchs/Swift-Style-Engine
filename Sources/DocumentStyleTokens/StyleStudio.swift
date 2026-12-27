@@ -270,7 +270,10 @@ public struct StyleStudioSession: Sendable {
     }
 
     /// Both modes as the targets would write them, with the diagnostics. Errors block apply.
-    public func preview() -> StyleStudioPreview {
+    ///
+    /// An installed font that this device lacks is a warning here, so that the style can still be edited. An
+    /// export refuses it.
+    public func preview(installedFonts: InstalledFontCatalog = .device) -> StyleStudioPreview {
         do {
             let compiled = try draft.sources.compile(revision: draft.baseRevision + 1)
             var css: [ThemeMode: String] = [:]
@@ -280,7 +283,17 @@ public struct StyleStudioSession: Sendable {
                 css[mode] = output.source
                 diagnostics += output.diagnostics
             }
-            let typst = try compiled.typst(availableFamilies: Set(compiled.boundFaces.map(\.binding.familyName)))
+            do {
+                diagnostics += try compiled.checkInstalledFonts(installedFonts)
+            } catch InstalledFontError.notInstalled(let names) {
+                diagnostics += names.map {
+                    StyleDiagnostic(.warning, "installed-font-missing", subject: $0, "not installed on this device; an export is refused")
+                }
+            } catch {
+                diagnostics.append(StyleDiagnostic(.warning, "installed-fonts-unknown", subject: compiled.name, "\(error)"))
+            }
+            let typst = try compiled.typst(
+                availableFamilies: Set(compiled.boundFaces.map(\.binding.familyName)).union(compiled.installedFamilies))
             diagnostics += typst.theme.diagnostics + typst.style.diagnostics
             return StyleStudioPreview(
                 compiled: compiled, css: css, typst: typst.style.source,
