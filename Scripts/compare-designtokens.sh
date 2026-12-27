@@ -30,8 +30,11 @@ let package = Package(
         .package(path: "$styles", traits: ["FontResolution"]),
         .package(url: "https://github.com/ThorFuchs/Swift-Typography.git", "0.3.1"..<"0.4.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-Color.git", from: "0.2.0"),
+        // The recorded tests list the font catalogues they were qualified with; the last is that of Fonts 0.3.x.
+        .package(url: "https://github.com/ThorFuchs/Swift-Fonts.git", "0.3.1"..<"0.4.0"),
     ],
     targets: [.testTarget(name: "ContractTests", dependencies: [
+        .product(name: "Fonts", package: "Swift-Fonts"),
         .product(name: "DesignTokens", package: "Swift-Styles"),
         .product(name: "Typography", package: "Swift-Typography"),
         .product(name: "ColorKit", package: "Swift-Color"),

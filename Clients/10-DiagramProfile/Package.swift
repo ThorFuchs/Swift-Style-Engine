@@ -27,7 +27,7 @@ let package = Package(
     dependencies: [
         revision.isEmpty ? .package(path: "../..", traits: traits) : .package(url: styles, revision: revision, traits: traits),
         .package(url: "https://github.com/ThorFuchs/Swift-Typography.git", "0.3.2"..<"0.4.0"),
-        .package(url: "https://github.com/ThorFuchs/Swift-Fonts.git", "0.3.1"..<"0.4.0"),
+        .package(url: "https://github.com/ThorFuchs/Swift-Fonts.git", "0.3.1"..<"1.0.0"),
     ],
     targets: [
         .executableTarget(name: "diagram-profile", dependencies: [
