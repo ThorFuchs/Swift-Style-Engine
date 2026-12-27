@@ -117,11 +117,17 @@ public struct StyleExport: Equatable, Sendable {
 /// let data = try export.fileData()
 /// ```
 public enum StyleExporter {
+    /// Throws ``InstalledFontError`` before anything is written if the style uses an installed font that
+    /// `installedFonts` doesn't have. The style itself and its tokens can always be passed on.
     public static func export(
-        _ style: StyleDocument, as format: StyleExportFormat, options: StyleExportOptions = .init()
+        _ style: StyleDocument, as format: StyleExportFormat, options: StyleExportOptions = .init(),
+        installedFonts: InstalledFontCatalog = .device
     ) throws -> StyleExport {
         let (style, compiled) = try style.checked()
         var writer = Writer(style: style, compiled: compiled, options: options)
+        if ![.styleDocument, .designTokens].contains(format) {
+            writer.findings += try compiled.checkInstalledFonts(installedFonts)
+        }
         switch format {
         case .styleDocument: writer.add("\(StyleFileName.base(style.name)).\(StyleDocument.fileExtension)", try style.data())
         case .word: try writer.word()

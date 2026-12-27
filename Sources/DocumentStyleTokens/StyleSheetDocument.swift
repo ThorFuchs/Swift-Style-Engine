@@ -378,7 +378,8 @@ public struct PaintBinding: Codable, Equatable, Sendable {
     public var required: Bool?
 }
 
-/// A font by the name of its family. No file is bound, so a target uses the installed family or `generic`.
+/// A font by the name of its family. No file is bound, so a target uses the installed family or `generic`,
+/// unless the font has to be ``installed``.
 public struct FontFamilyBinding: Codable, Equatable, Sendable {
     /// A DTCG `fontFamily` token.
     public var token: TokenPath?
@@ -386,6 +387,31 @@ public struct FontFamilyBinding: Codable, Equatable, Sendable {
     public var family: String?
     public var generic: GenericFontFamily
     public var label: String?
+    /// `true` when the font must be installed where the style is used. A device without it is an error, and
+    /// `generic` only tells older versions and programs that open an exported file what to use.
+    public var installed: Bool?
+
+    /// A font installed on the device, by its family name as the system shows it, such as
+    /// `.installed("Avenir Next")`. For the interface font use ``system(generic:label:)``.
+    public static func installed(_ family: String, generic: GenericFontFamily = .sansSerif, label: String? = nil) -> Self {
+        var binding = Self(family: family, generic: generic, label: label)
+        binding.installed = true
+        return binding
+    }
+
+    /// The device's own interface font, San Francisco on Apple platforms. Every device has one.
+    public static func system(generic: GenericFontFamily = .sansSerif, label: String? = nil) -> Self {
+        Self(family: ResolvedFont.systemFamily, generic: generic, label: label)
+    }
+
+    /// Whether a style can ask for an installed font of this name. Apple's private names start with a dot and
+    /// can't be looked up.
+    static func isInstallableName(_ name: String) -> Bool {
+        !name.isEmpty && !name.hasPrefix(".") && name != ResolvedFont.systemFamily
+            && name.trimmingCharacters(in: .whitespacesAndNewlines) == name
+            && name.count <= 100  // the last two are what a theme refuses in a family name
+            && !name.unicodeScalars.contains { $0.value < 0x20 || $0.value == 0x7F || $0 == "\"" || $0 == "\\" }
+    }
 
     public init(token: TokenPath, generic: GenericFontFamily, label: String? = nil) {
         self.token = token
