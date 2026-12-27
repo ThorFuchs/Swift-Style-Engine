@@ -14,7 +14,9 @@ Integration changes include a combined manifest, repository-relative client path
 
 ## Foundation tokens
 
-`Sources/DesignTokensCore/TokenData/foundation-resolver.json` and `foundation-semantic-colors.json` are taken from [Swift-Graphics-Design at f37d137](https://github.com/ThorFuchs/Swift-Graphics-Design/blob/f37d13760d7980f4716add0dc89656b4e5244676/Sources/GraphicsDesign/Resources/foundation.tokens.json) (Apache 2.0, file SHA-256 `99e74b4a…1970`, last changed in `e1cf595`). They hold its `dimension`, `font` and `typography` groups (75 tokens) and the ten `color.semantic` aliases, with paths and values unchanged. The 329 concrete colours (`color.named`, `color.ramp`) are not copied; they belong with the colour provider. [`Scripts/foundation-import.py`](Scripts/foundation-import.py) writes the files and, in CI, checks them against that revision.
+`Sources/DesignTokensCore/TokenData/foundation-resolver.json` and `foundation-semantic-colors.json` are taken from [Swift-Graphics-Design at f37d137](https://github.com/ThorFuchs/Swift-Graphics-Design/blob/f37d13760d7980f4716add0dc89656b4e5244676/Sources/GraphicsDesign/Resources/foundation.tokens.json) (Apache 2.0, file SHA-256 `99e74b4a…1970`, last changed in `e1cf595`). They hold its `dimension`, `font` and `typography` groups (75 tokens) and the ten `color.semantic` aliases, with paths and values unchanged. The 329 concrete colours (`color.named`, `color.ramp`) are not copied; they belong with the colour provider. [`Scripts/foundation-import.py`](Scripts/foundation-import.py) writes the files and, in CI, checks them against the unchanged copy of that file in `Golden/GraphicsDesign-f37d137`.
+
+`Golden/DesignTokens-0.3.0` records the tests, public symbols and resource digests of [Swift-DesignTokens 0.3.0](https://github.com/ThorFuchs/Swift-DesignTokens/tree/711128dd4b7f2c42a7a38d902e26e2be893a6513) (Apache 2.0), which `Scripts/compare-designtokens.sh` compares the facade with.
 
 ## Diagram profile
 

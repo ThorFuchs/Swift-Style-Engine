@@ -3,11 +3,16 @@
 # Compares the foundation that Swift-Styles resolves with Swift-Color's catalogue (client 9 output) with
 # the Graphics-Design source: every one of the 414 paths and its value in light, exactly. Dark must have
 # the same paths, differ only in the ten semantic roles, and keep every text role at 4.5:1 on its paper.
-#   check-foundation.py <foundation-dump.json> <Graphics-Design foundation.tokens.json>
-import json, sys
+#   check-foundation.py <foundation-dump.json>
+# The source is the recorded copy in Golden/GraphicsDesign-f37d137.
+import hashlib, json, sys
+from pathlib import Path
 
 dump = json.load(open(sys.argv[1]))
-source = json.load(open(sys.argv[2]))
+raw_source = (Path(__file__).resolve().parent.parent / "Golden/GraphicsDesign-f37d137/foundation.tokens.json").read_bytes()
+if hashlib.sha256(raw_source).hexdigest() != "99e74b4ab692b0eec9507e01972fd7c878f9db9f17743753f597572471aa1970":
+    sys.exit("the recorded foundation.tokens.json is not the file of Swift-Graphics-Design f37d137")
+source = json.loads(raw_source)
 
 def tokens(node, prefix=""):
     if isinstance(node, dict) and "$value" in node:

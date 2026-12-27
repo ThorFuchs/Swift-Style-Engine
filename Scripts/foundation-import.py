@@ -2,17 +2,21 @@
 # SPDX-License-Identifier: Apache-2.0
 # Splits the Swift-Graphics-Design foundation set into the part Swift-Styles owns, or checks that the
 # bundled files still equal it.
-#   foundation-import.py check|write <path to Graphics-Design foundation.tokens.json>
+#   foundation-import.py check|write
+# The source is the recorded copy in Golden/GraphicsDesign-f37d137.
 # Swift-Styles owns the dimension, font and typography tokens and the semantic colour aliases.
 # The named colours and ramps (concrete colour values) are not copied: they belong in Swift-Color.
 # Paths are kept verbatim.
 import hashlib, json, sys
 from pathlib import Path
 
-mode, source = sys.argv[1], Path(sys.argv[2])
-raw = source.read_bytes()
+mode = sys.argv[1]
+root = Path(__file__).resolve().parent.parent
+raw = (root / "Golden/GraphicsDesign-f37d137/foundation.tokens.json").read_bytes()
+if hashlib.sha256(raw).hexdigest() != "99e74b4ab692b0eec9507e01972fd7c878f9db9f17743753f597572471aa1970":
+    sys.exit("the recorded foundation.tokens.json is not the file of Swift-Graphics-Design f37d137")
 doc = json.loads(raw)
-resources = Path(__file__).resolve().parent.parent / "Sources/DesignTokensCore/TokenData"
+resources = root / "Sources/DesignTokensCore/TokenData"
 
 scale = {key: doc[key] for key in ("dimension", "font", "typography")}
 semantic = {"color": {"semantic": doc["color"]["semantic"]}}
