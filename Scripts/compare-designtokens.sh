@@ -3,7 +3,8 @@
 # The DesignTokens compatibility facade against Swift-DesignTokens 0.3.0, as recorded in
 # Golden/DesignTokens-0.3.0 (tests, public symbols, digests of the resources):
 #   1. the record itself is unchanged;
-#   2. the 0.3.0 test files, unchanged, against the facade (FontResolution on) in a temporary package;
+#   2. the 0.3.0 test files, unchanged, against the facade (FontResolution on, Fonts 0.3.x) in a temporary
+#      package;
 #   3. both public APIs, with what the facade adds and what it lacks;
 #   4. the four bundled JSON resources by SHA-256.
 # Usage: compare-designtokens.sh <work directory>
@@ -32,8 +33,11 @@ let package = Package(
         .package(path: "$styles", traits: ["FontResolution"]),
         .package(url: "https://github.com/ThorFuchs/Swift-Typography.git", "0.3.1"..<"0.4.0"),
         .package(url: "https://github.com/ThorFuchs/Swift-Color.git", from: "0.2.0"),
+        // The recorded tests list the font catalogues they were qualified with; the last is that of Fonts 0.3.x.
+        .package(url: "https://github.com/ThorFuchs/Swift-Fonts.git", "0.3.1"..<"0.4.0"),
     ],
     targets: [.testTarget(name: "ContractTests", dependencies: [
+        .product(name: "Fonts", package: "Swift-Fonts"),
         .product(name: "DesignTokens", package: "Swift-Styles"),
         .product(name: "Typography", package: "Swift-Typography"),
         .product(name: "ColorKit", package: "Swift-Color"),
