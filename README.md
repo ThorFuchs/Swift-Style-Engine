@@ -1,6 +1,6 @@
 # Swift-Styles
 
-Development snapshot for a modular Swift style package. The first path goes from a local DTCG resolver through a document role to a resolved type scale and a font request. The model stays independent of SwiftUI and installed fonts.
+A modular Swift style package. The first path goes from a local DTCG resolver through a document role to a resolved type scale and a font request. The model stays independent of SwiftUI and installed fonts.
 
 | Import | Use |
 |---|---|
@@ -107,7 +107,7 @@ They can change with a minor version until those packages reach 1.0.
 
 A new case of `DocumentStyleRole` is a minor version: documents get new parts, and each part needs a role. Give every `switch` over it a `default`. Raw values such as `heading.1` never change their meaning, and a style that was saved with an older version still opens.
 
-Every 1.x version opens the [style files](Docs/StyleDocument.md#what-stays-the-same) of every other one. The format `swift-styles.styledoc/1` is only added to, and an older app keeps what it doesn't know when it saves.
+Every 1.x version opens the [style files](Docs/StyleDocument.md#what-stays-the-same) of every other one. This holds although the API of `DocumentStyleTokens`, which reads them, is excepted. The format `swift-styles.styledoc/1` is only added to, and an older app keeps what it doesn't know when it saves.
 
 ## Before adoption
 
