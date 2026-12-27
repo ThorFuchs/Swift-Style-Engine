@@ -28,10 +28,23 @@ extension InstalledFontCatalog {
         let font = CTFontCreateWithFontDescriptor(descriptor, 12, nil)
         guard CTFontCopyFamilyName(font) as String == family else { return nil }
         let file = CTFontCopyAttribute(font, kCTFontURLAttribute) as? URL
-        if let file, CTFontManagerGetScopeForURL(file as CFURL) == .process { return nil }
+        if let file, belongsToApp(file) { return nil }
         return InstalledFontFace(
             familyName: family, postScriptName: CTFontCopyPostScriptName(font) as String, weight: weight(font),
             italic: CTFontGetSymbolicTraits(font).contains(.traitItalic), file: file)
+    }
+
+    /// Whether only this app has the font.
+    private static func belongsToApp(_ file: URL) -> Bool {
+        #if os(macOS)
+        return CTFontManagerGetScopeForURL(file as CFURL) == .process
+        #else
+        // There is no way to ask for the scope here. The app's own fonts are in its bundle or its container.
+        let path = file.resolvingSymlinksInPath().path
+        return [Bundle.main.bundleURL, URL(fileURLWithPath: NSHomeDirectory(), isDirectory: true)].contains {
+            path.hasPrefix($0.resolvingSymlinksInPath().path + "/")
+        }
+        #endif
     }
 
     /// The `wght` value of a variable font's instance, else the weight in the font's OS/2 table.
