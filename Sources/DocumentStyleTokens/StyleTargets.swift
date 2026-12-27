@@ -152,24 +152,39 @@ extension CompiledStyleProject {
         // draws the same rules as style.typ: one 0.5 pt line below each table row.
         css += "\(scope) table { border-collapse: collapse; }\n"
         css += "\(scope) th, \(scope) td { border: 0; border-bottom: \(Self.tableRule) solid var(--theme-rule); }\n"
-        for use in tiles {
-            guard let selector = Self.tileSelectors[use.role] else { continue }
-            let fill = use.fills[mode]!
-            let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " =:/.-_,()"))
-            if Self.isRotated(use) {
-                let encoded = try Self.tileAreaSVG(use, mode: mode).addingPercentEncoding(withAllowedCharacters: allowed)!
-                css += "\(scope) \(selector) { background-image: url(\"data:image/svg+xml,\(encoded)\"); "
-                    + "background-size: 100% 100%; background-repeat: no-repeat; background-position: 0 0; } "
-                    + "/* \(use.binding): \(use.pattern.id) \(use.pattern.key) rotated */\n"
-            } else {
-                let encoded = try Self.tileCellSVG(use, mode: mode).addingPercentEncoding(withAllowedCharacters: allowed)!
-                let w = TypstNumber.format(fill.cellWidth), h = TypstNumber.format(fill.cellHeight)
-                css += "\(scope) \(selector) { background-image: url(\"data:image/svg+xml,\(encoded)\"); "
-                    + "background-size: \(w)px \(h)px; background-position: 0 0; } "
-                    + "/* \(use.binding): \(use.pattern.id) \(use.pattern.key) */\n"
-            }
-        }
+        css += try Self.tileRules(tiles, mode: mode, scope: scope).map { $0 + "\n" }.joined()
         return StyleTargetOutput(source: css, diagnostics: lossDiagnostics(.css) + tileDiagnostics(target: "css") + tableRuleNote(target: "css"))
+    }
+
+    /// One CSS rule per tile whose role has a selector.
+    static func tileRules(_ tiles: [TileUse], mode: ThemeMode, scope: String) throws -> [String] {
+        let allowed = CharacterSet.alphanumerics.union(CharacterSet(charactersIn: " =:/.-_,()"))
+        return try tiles.compactMap { use in
+            guard let selector = tileSelectors[use.role] else { return nil }
+            let fill = use.fills[mode]!
+            // The name comes from the style file. It must not end the comment or a `style` element.
+            let name = use.binding.replacingOccurrences(of: "*/", with: "").replacingOccurrences(of: "<", with: "")
+            if isRotated(use) {
+                let encoded = try tileAreaSVG(use, mode: mode).addingPercentEncoding(withAllowedCharacters: allowed)!
+                return "\(scope) \(selector) { background-image: url(\"data:image/svg+xml,\(encoded)\"); "
+                    + "background-size: 100% 100%; background-repeat: no-repeat; background-position: 0 0; } "
+                    + "/* \(name): \(use.pattern.id) \(use.pattern.key) rotated */"
+            }
+            let encoded = try tileCellSVG(use, mode: mode).addingPercentEncoding(withAllowedCharacters: allowed)!
+            let w = TypstNumber.format(fill.cellWidth), h = TypstNumber.format(fill.cellHeight)
+            return "\(scope) \(selector) { background-image: url(\"data:image/svg+xml,\(encoded)\"); "
+                + "background-size: \(w)px \(h)px; background-position: 0 0; } "
+                + "/* \(name): \(use.pattern.id) \(use.pattern.key) */"
+        }
+    }
+
+    /// A tile as a Typst tiling, in points.
+    func tiling(_ use: TileUse, mode: ThemeMode) throws -> String {
+        let fill = use.fills[mode]!, ptPerPx = sheet.targets.typst.ptPerPx
+        let w = TypstNumber.format(fill.cellWidth * ptPerPx), h = TypstNumber.format(fill.cellHeight * ptPerPx)
+        let svg = try Self.tileCellSVG(use, mode: mode).replacingOccurrences(of: "\"", with: "\\\"")
+        return "tiling(size: (\(w)pt, \(h)pt), relative: \"parent\")"
+            + "[#image(bytes(\"\(svg)\"), format: \"svg\", width: \(w)pt, height: \(h)pt)]"
     }
 
     /// The table rule of the document profile, in both targets.
@@ -219,10 +234,7 @@ extension CompiledStyleProject {
             }
             lines.append("  \(mode == .light ? "light" : "dark"): (")
             for use in drawn {
-                let fill = use.fills[mode]!
-                let w = TypstNumber.format(fill.cellWidth * ptPerPx), h = TypstNumber.format(fill.cellHeight * ptPerPx)
-                let svg = try Self.tileCellSVG(use, mode: mode).replacingOccurrences(of: "\"", with: "\\\"")
-                lines.append("    header-row: tiling(size: (\(w)pt, \(h)pt), relative: \"parent\")[#image(bytes(\"\(svg)\"), format: \"svg\", width: \(w)pt, height: \(h)pt)],")
+                lines.append("    header-row: \(try tiling(use, mode: mode)),")
             }
             lines.append("  ),")
         }
