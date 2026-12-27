@@ -59,7 +59,7 @@ Scripts/render-petrol.sh <out-dir> <Swift-Fonts checkout at 3bc747f>
 Scripts/check-page-style.sh <out-dir>
 Scripts/check-latex-theme.sh <out-dir>
 Scripts/check-office-theme.sh <out-dir>
-Scripts/compare-designtokens.sh <Swift-DesignTokens checkout at 0.3.0> <work-dir>
+Scripts/compare-designtokens.sh <work-dir>
 Scripts/check-media-clients.sh <Swift-Illustrations checkout> <Swift-Stickers checkout> <work-dir>
 Scripts/check-consumers.sh draw <released|baseline|candidate> <work-dir> # Swift 6.4, see Docs/Consumers.md
 ```
@@ -88,7 +88,7 @@ Use fresh build directories to inspect checkouts. The compatibility build requir
 
 - A stored binding reopens by its bytes and face index (`FontStudio.reopen`): from the catalogue, from a face the person installed, or from the binding's own file where the host still has it. Otherwise it stays unchanged and says why: `notInCatalog`, `packNotLinked` or `digestMismatch`. A Quicksand binding saved against Swift-Fonts 0.3.0 is never answered with Comfortaa, which `sans.rounded` names from 0.3.1 on.
 
-- Swift-DesignTokens 0.3.0's eleven tests run unchanged against the `DesignTokens` facade in a separate build; all 141 public 0.3.0 symbols are present with the same declarations and the four bundled JSON resources are byte-identical (`Scripts/compare-designtokens.sh`).
+- Swift-DesignTokens 0.3.0's eleven tests run unchanged against the `DesignTokens` facade in a separate build. The tests, the public symbols and the resource digests of 0.3.0 are recorded in `Golden/DesignTokens-0.3.0`; all 141 public 0.3.0 symbols are present with the same declarations and the four bundled JSON resources are byte-identical (`Scripts/compare-designtokens.sh`).
 
 ## Stability
 

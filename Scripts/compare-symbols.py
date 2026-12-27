@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 # Public symbols of Swift-DesignTokens 0.3.0 (module DesignTokens) against the Swift-Styles facade
 # (DesignTokens plus the DesignTokensCore it re-exports). Prints what the facade lacks and adds.
-#   compare-symbols.py <legacy symbol-graph dir> <facade symbol-graph dir>
+#   compare-symbols.py <recorded 0.3.0 symbols (.json)> <facade symbol-graph dir>
+#   compare-symbols.py --record <0.3.0 symbol-graph dir>    prints the record, from a build of 0.3.0
 # Exit 1 when a 0.3.0 symbol is missing from the facade.
 import json, re, sys
 from pathlib import Path
@@ -24,7 +25,15 @@ def normalized(declaration):
     # Spelling only: `any Decoder` is `Decoder`, `StyleBindings.Palette` inside StyleBindings is `Palette`.
     return re.sub(r"\b[A-Z]\w*\.(?=[A-Z])", "", declaration.replace("any ", ""))
 
-legacy = symbols(sys.argv[1], {"DesignTokens"})
+def record(found):
+    lines = [json.dumps([kind, path, sorted(spellings)], ensure_ascii=False) for (kind, path), spellings in sorted(found.items())]
+    return "[\n" + ",\n".join(lines) + "\n]\n"
+
+if sys.argv[1] == "--record":
+    sys.stdout.write(record(symbols(sys.argv[2], {"DesignTokens"})))
+    sys.exit(0)
+
+legacy = {(kind, path): set(spellings) for kind, path, spellings in json.loads(Path(sys.argv[1]).read_text())}
 facade = symbols(sys.argv[2], {"DesignTokens", "DesignTokensCore"})
 missing = sorted(set(legacy) - set(facade))
 added = sorted(set(facade) - set(legacy))
