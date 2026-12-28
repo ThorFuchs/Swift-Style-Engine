@@ -10,7 +10,7 @@ let package = Package(
     dependencies: [.package(path: "../..")],
     targets: [
         .executableTarget(name: "foundation-dump", dependencies: [
-            .product(name: "DesignTokensCore", package: "Swift-Styles"),
+            .product(name: "DesignTokensCore", package: "Swift-Style-Engine"),
         ]),
     ],
     swiftLanguageModes: [.v6]

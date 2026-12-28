@@ -3,6 +3,9 @@
 State of the first release candidate on `main` (issue #2) and what tagging it still needs. Nothing here
 tags, publishes or changes another repository.
 
+**2.0.0**: [release notes](Releases/2.0.0.md) with the new name, Swift-Style-Engine. Earlier versions are tagged in
+[Swift-Styles](https://github.com/ThorFuchs/Swift-Styles/releases).
+
 **1.2.0**: [release notes](Releases/1.2.0.md) with fonts that are installed on the device, and two products for the look of an app.
 
 **1.1.0**: [release notes](Releases/1.1.0.md) with patterns and font files for document writers.

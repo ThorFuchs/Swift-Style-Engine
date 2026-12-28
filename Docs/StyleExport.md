@@ -8,7 +8,7 @@ export.findings                                                  // what Word sh
 
 | Format | Files | Opens in |
 | --- | --- | --- |
-| `styleDocument` | `Petrol.styledoc` | Apps with Swift-Styles, as the same [style](StyleDocument.md) |
+| `styleDocument` | `Petrol.styledoc` | Apps with Swift-Style-Engine, as the same [style](StyleDocument.md) |
 | `word` | `Petrol.dotx` | Word, as a new document with the styles, page and lists |
 | `openDocument` | `Petrol.ott` | LibreOffice Writer, as a new document |
 | `css` | `Petrol.css`, or `theme.css` and `page.css` | Browsers; `page.css` needs a formatter for pages |

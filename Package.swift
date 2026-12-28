@@ -30,7 +30,7 @@ let appleTargets: [Target] = []
 #endif
 
 let package = Package(
-    name: "Swift-Styles",
+    name: "Swift-Style-Engine",
     platforms: [.macOS(.v15), .iOS(.v18), .visionOS(.v2)],
     products: [
         .library(name: "DesignTokensCore", targets: ["DesignTokensCore"]),

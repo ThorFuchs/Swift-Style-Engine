@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Public symbols of Swift-DesignTokens 0.3.0 (module DesignTokens) against the Swift-Styles facade
+# Public symbols of Swift-DesignTokens 0.3.0 (module DesignTokens) against the Swift-Style-Engine facade
 # (DesignTokens plus the DesignTokensCore it re-exports). Prints what the facade lacks and adds.
 #   compare-symbols.py <recorded 0.3.0 symbols (.json)> <facade symbol-graph dir>
 #   compare-symbols.py --record <0.3.0 symbol-graph dir>    prints the record, from a build of 0.3.0

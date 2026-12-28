@@ -1,6 +1,6 @@
 // swift-tools-version: 6.1
 // SPDX-License-Identifier: Apache-2.0
-// Adapted for the Swift-Styles repository root.
+// Adapted for the Swift-Style-Engine repository root.
 import PackageDescription
 
 // A dependency of client 4 that switches FontResolution on for the shared Styles package.
@@ -10,7 +10,7 @@ let package = Package(
     products: [.library(name: "FontIntegration", targets: ["FontIntegration"])],
     dependencies: [.package(path: "../../..", traits: ["FontResolution"])],
     targets: [
-        .target(name: "FontIntegration", dependencies: [.product(name: "DesignTokens", package: "Swift-Styles")]),
+        .target(name: "FontIntegration", dependencies: [.product(name: "DesignTokens", package: "Swift-Style-Engine")]),
     ],
     swiftLanguageModes: [.v6]
 )

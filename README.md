@@ -1,6 +1,6 @@
-# Swift-Styles
+# Swift-Style-Engine
 
-A modular Swift style package. The first path goes from a local DTCG resolver through a document role to a resolved type scale and a font request. The model stays independent of SwiftUI and installed fonts.
+A modular Swift style engine. Up to 1.2.0 it was called [Swift-Styles](https://github.com/ThorFuchs/Swift-Styles). See [moving to 2.0](Docs/Releases/2.0.0.md) if your package still uses that name. The first path goes from a local DTCG resolver through a document role to a resolved type scale and a font request. The model stays independent of SwiftUI and installed fonts.
 
 | Import | Use |
 |---|---|
@@ -37,7 +37,7 @@ Chart hosts add `ChartScaleProfile.v1`, or `.rounded` with the rounded profile, 
 
 ## Local checks
 
-Keep the directory name `Swift-Styles` when using the path-based client manifests. The manifest uses Swift tools 6.1 for traits. The development check uses Swift 6.4.2 on Linux. For the optional font build on Linux install pkg-config, HarfBuzz and FreeType development headers. Dependency resolution needs access to the public repositories on a cold machine.
+Keep the directory name `Swift-Style-Engine` when using the path-based client manifests. The manifest uses Swift tools 6.1 for traits. The development check uses Swift 6.4.2 on Linux. For the optional font build on Linux install pkg-config, HarfBuzz and FreeType development headers. Dependency resolution needs access to the public repositories on a cold machine.
 
 ```sh
 swift --version
@@ -54,8 +54,8 @@ swift test --package-path Clients/5-Petrol --disable-dependency-cache
 swift run --package-path Clients/7-Glyphs glyph-line Examples/Petrol <out-dir>
 swift run --package-path Clients/8-FontPacks font-packs <out-dir>
 Scripts/check-resource-delivery.sh <new work-dir>
-Scripts/check-diagram-profile.sh <out-dir> [<Swift-Styles commit on GitHub>]
-Scripts/check-chart-scales.sh <out-dir> [<Swift-Styles commit on GitHub>]
+Scripts/check-diagram-profile.sh <out-dir> [<Swift-Style-Engine commit on GitHub>]
+Scripts/check-chart-scales.sh <out-dir> [<Swift-Style-Engine commit on GitHub>]
 swift run --package-path Clients/6-StudioUI studio-ui-check Examples/Petrol <out-dir> --font-root <Swift-Fonts checkout> # macOS only
 Clients/18-SurfaceGallery/app.sh macos # macOS only, prints the path of the app
 Scripts/render-petrol.sh <out-dir> <Swift-Fonts checkout at 3bc747f>
@@ -110,7 +110,7 @@ They can change with a minor version until those packages reach 1.0.
 
 A new case of `DocumentStyleRole` is a minor version: documents get new parts, and each part needs a role. Give every `switch` over it a `default`. Raw values such as `heading.1` never change their meaning, and a style that was saved with an older version still opens.
 
-Every 1.x version opens the [style files](Docs/StyleDocument.md#what-stays-the-same) of every other one. This holds although the API of `DocumentStyleTokens`, which reads them, is excepted. The format `swift-styles.styledoc/1` is only added to, and an older app keeps what it doesn't know when it saves.
+Every version from 1.0.0 on, 2.x included, opens the [style files](Docs/StyleDocument.md#what-stays-the-same) of every other one. This holds although the API of `DocumentStyleTokens`, which reads them, is excepted. The format `swift-styles.styledoc/1` keeps its name and is only added to, and an older app keeps what it doesn't know when it saves.
 
 ## Before adoption
 

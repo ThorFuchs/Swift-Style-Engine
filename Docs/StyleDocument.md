@@ -29,9 +29,9 @@ let css = CSSThemeProjector.stylesheet(for: compiled.resolved, mode: .light)
 
 ## What stays the same
 
-From 1.0.0 on, every 1.x version opens every `swift-styles.styledoc/1` file that any other 1.x version wrote.
+From 1.0.0 on, every 1.x and 2.x version opens every `swift-styles.styledoc/1` file that any other of them wrote. The package has a new name since 2.0, the format doesn't.
 
-- 1.x only adds to the format: new optional fields and new roles. An existing field keeps its name and its meaning, and none becomes required.
+- 1.x and 2.x only add to the format: new optional fields and new roles. An existing field keeps its name and its meaning, and none becomes required.
 - An older app opens such a file, leaves out what it doesn't know and keeps it when it saves. For an assignment to a role it doesn't have, `compile()` gives the warning `role-unknown`.
 - The style sheet inside stays at `/2` or below and the page styles at `formatVersion` 2 or below.
 - A new value for an existing field, such as another paper name, would be refused by older versions. It therefore comes only as a new field beside the old one.

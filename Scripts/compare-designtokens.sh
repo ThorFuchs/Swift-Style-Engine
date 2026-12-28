@@ -38,7 +38,7 @@ let package = Package(
     ],
     targets: [.testTarget(name: "ContractTests", dependencies: [
         .product(name: "Fonts", package: "Swift-Fonts"),
-        .product(name: "DesignTokens", package: "Swift-Styles"),
+        .product(name: "DesignTokens", package: "Swift-Style-Engine"),
         .product(name: "Typography", package: "Swift-Typography"),
         .product(name: "ColorKit", package: "Swift-Color"),
     ])],

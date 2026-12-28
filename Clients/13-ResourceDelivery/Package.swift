@@ -16,8 +16,8 @@ let package = Package(
     ],
     targets: [
         .executableTarget(name: "resource-delivery", dependencies: [
-            .product(name: "ResourceDelivery", package: "Swift-Styles"),
-            .product(name: "DocumentStyleTokens", package: "Swift-Styles"),
+            .product(name: "ResourceDelivery", package: "Swift-Style-Engine"),
+            .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine"),
             .product(name: "Fonts", package: "Swift-Fonts"),
             .product(name: "Typography", package: "Swift-Typography"),
         ]),

@@ -10,8 +10,8 @@ let package = Package(
     targets: [
         .executableTarget(
             name: "style-templates", dependencies: [
-                .product(name: "DocumentStyles", package: "Swift-Styles"),
-                .product(name: "DocumentStyleTokens", package: "Swift-Styles"),
+                .product(name: "DocumentStyles", package: "Swift-Style-Engine"),
+                .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine"),
             ])
     ],
     swiftLanguageModes: [.v6]

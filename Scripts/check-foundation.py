@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Compares the foundation that Swift-Styles resolves with Swift-Color's catalogue (client 9 output) with
+# Compares the foundation that Swift-Style-Engine resolves with Swift-Color's catalogue (client 9 output) with
 # the Graphics-Design source: every one of the 414 paths and its value in light, exactly. Dark must have
 # the same paths, differ only in the ten semantic roles, and keep every text role at 4.5:1 on its paper.
 #   check-foundation.py <foundation-dump.json>

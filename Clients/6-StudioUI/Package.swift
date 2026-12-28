@@ -7,9 +7,9 @@ import PackageDescription
 // accessibility tree. Default traits only; the font catalog is read from a local checkout when given.
 #if os(macOS)
 let ui: [Target.Dependency] = [
-    .product(name: "DocumentStylesUI", package: "Swift-Styles"),
-    .product(name: "FontLibrary", package: "Swift-Styles"),
-    .product(name: "FontLibraryUI", package: "Swift-Styles"),
+    .product(name: "DocumentStylesUI", package: "Swift-Style-Engine"),
+    .product(name: "FontLibrary", package: "Swift-Style-Engine"),
+    .product(name: "FontLibraryUI", package: "Swift-Style-Engine"),
 ]
 #else
 let ui: [Target.Dependency] = []
@@ -22,10 +22,10 @@ let package = Package(
     dependencies: [.package(path: "../..")],
     targets: [
         .executableTarget(name: "studio-ui-check", dependencies: [
-            .product(name: "DesignTokensCore", package: "Swift-Styles"),
-            .product(name: "DocumentStyles", package: "Swift-Styles"),
-            .product(name: "DocumentStyleTokens", package: "Swift-Styles"),
-            .product(name: "ResourceDelivery", package: "Swift-Styles"),
+            .product(name: "DesignTokensCore", package: "Swift-Style-Engine"),
+            .product(name: "DocumentStyles", package: "Swift-Style-Engine"),
+            .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine"),
+            .product(name: "ResourceDelivery", package: "Swift-Style-Engine"),
         ] + ui),
     ],
     swiftLanguageModes: [.v6]

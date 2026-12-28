@@ -1,5 +1,7 @@
 # Checking the packages that use Swift-Styles
 
+> These checks compare two versions of Swift-Styles, the name of this package before 2.0. They are kept as they were for 1.0.0, because the engines still ask for that name. They move to Swift-Style-Engine together with the engines. The workflow `consumers.yml` belongs to them.
+
 A new version of Swift-Styles has to work with the packages that draw with it, and with the versions of them that an app gets. Three questions, three checks:
 
 | Question | Check |

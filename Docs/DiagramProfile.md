@@ -41,7 +41,7 @@ The result is the same in the default context, `editorial` and `midnight`: 2 of 
 ```swift
 // Package.swift, tools 6.1 or newer. FontResolution needs Swift 6.2 or newer, on Linux also pkg-config,
 // HarfBuzz and FreeType headers.
-.package(url: "https://github.com/ThorFuchs/Swift-Styles.git", .upToNextMinor(from: "0.1.1"),
+.package(url: "https://github.com/ThorFuchs/Swift-Style-Engine.git", from: "2.0.0",
          traits: ["FontResolution"]),
 .package(url: "https://github.com/ThorFuchs/Swift-Typography.git", "0.3.2"..<"0.4.0"),
 ```

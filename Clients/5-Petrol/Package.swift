@@ -12,9 +12,9 @@ let package = Package(
     dependencies: [.package(path: "../..")],
     targets: [
         .target(name: "PetrolScenario", dependencies: [
-            .product(name: "DesignTokensCore", package: "Swift-Styles"),
-            .product(name: "DocumentStyles", package: "Swift-Styles"),
-            .product(name: "DocumentStyleTokens", package: "Swift-Styles"),
+            .product(name: "DesignTokensCore", package: "Swift-Style-Engine"),
+            .product(name: "DocumentStyles", package: "Swift-Style-Engine"),
+            .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine"),
         ]),
         .executableTarget(name: "petrol-styles", dependencies: ["PetrolScenario"]),
         .testTarget(name: "PetrolScenarioTests", dependencies: ["PetrolScenario"]),

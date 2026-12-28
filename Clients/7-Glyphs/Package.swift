@@ -3,7 +3,7 @@
 import PackageDescription
 
 // Client 7: real glyph fills. Swift-Typography shapes and outlines a line in an exact catalog face;
-// Swift-Styles fills it with one tile surface and writes SVG. Needs HarfBuzz and FreeType on Linux.
+// Swift-Style-Engine fills it with one tile surface and writes SVG. Needs HarfBuzz and FreeType on Linux.
 let package = Package(
     name: "GlyphsClient",
     platforms: [.macOS(.v15)],
@@ -14,7 +14,7 @@ let package = Package(
     ],
     targets: [
         .executableTarget(name: "glyph-line", dependencies: [
-            .product(name: "DocumentStyleTokens", package: "Swift-Styles"),
+            .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine"),
             .product(name: "Typography", package: "Swift-Typography"),
         ]),
     ],

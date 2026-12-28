@@ -10,11 +10,11 @@ import PackageDescription
 // Give each configuration its own --scratch-path: Swift-Fonts finds linked packs by their bundles in
 // the build directory, so a shared one would make the pack look linked.
 //
-// SWIFT_STYLES_REVISION=<commit> takes Swift-Styles from GitHub at that commit instead of this checkout,
+// STYLE_ENGINE_REVISION=<commit> takes Swift-Style-Engine from GitHub at that commit instead of this checkout,
 // so a copy of this directory works anywhere.
-let styles = "https://github.com/ThorFuchs/Swift-Styles.git"
+let styles = "https://github.com/ThorFuchs/Swift-Style-Engine.git"
 let traits: Set<Package.Dependency.Trait> = [.trait(name: "FontResolution", condition: .when(traits: ["FontResolution"]))]
-let revision = Context.environment["SWIFT_STYLES_REVISION"] ?? ""
+let revision = Context.environment["STYLE_ENGINE_REVISION"] ?? ""
 
 let package = Package(
     name: "DiagramProfileClient",
@@ -31,9 +31,9 @@ let package = Package(
     ],
     targets: [
         .executableTarget(name: "diagram-profile", dependencies: [
-            .product(name: "DesignTokensCore", package: "Swift-Styles"),
-            .product(name: "DesignTokens", package: "Swift-Styles", condition: .when(traits: ["FontResolution"])),
-            .product(name: "DocumentStyleTokens", package: "Swift-Styles", condition: .when(traits: ["FontResolution"])),
+            .product(name: "DesignTokensCore", package: "Swift-Style-Engine"),
+            .product(name: "DesignTokens", package: "Swift-Style-Engine", condition: .when(traits: ["FontResolution"])),
+            .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine", condition: .when(traits: ["FontResolution"])),
             .product(name: "Typography", package: "Swift-Typography", condition: .when(traits: ["FontResolution"])),
             .product(name: "Fonts", package: "Swift-Fonts", condition: .when(traits: ["FontResolution"])),
             .product(name: "FontPackSans", package: "Swift-Fonts", condition: .when(traits: ["SansPack"])),

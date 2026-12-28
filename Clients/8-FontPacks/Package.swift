@@ -5,7 +5,7 @@ import PackageDescription
 // Client 8: an opt-in font pack. It links the base Fonts bundle and the Sans pack from Swift-Fonts,
 // hands both locations to Font Studio and checks a packed face against Swift-Typography, which
 // resolves the same exact face. Swift-Fonts and Swift-Typography are pinned together here; the
-// Swift-Styles package and its model tests stay free of font files.
+// Swift-Style-Engine package and its model tests stay free of font files.
 let package = Package(
     name: "FontPacksClient",
     platforms: [.macOS(.v15)],
@@ -21,7 +21,7 @@ let package = Package(
     ],
     targets: [
         .executableTarget(name: "font-packs", dependencies: [
-            .product(name: "DocumentStyleTokens", package: "Swift-Styles"),
+            .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine"),
             .product(name: "Fonts", package: "Swift-Fonts"),
             .product(name: "FontPackSans", package: "Swift-Fonts"),
             .product(name: "Typography", package: "Swift-Typography"),

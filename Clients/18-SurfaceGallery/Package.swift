@@ -5,8 +5,8 @@ import PackageDescription
 // Client 18: every surface of PaperAndGlass in one window, the reference for the look of an app.
 #if os(macOS)
 let ui: [Target.Dependency] = [
-    .product(name: "PaperAndGlass", package: "Swift-Styles"),
-    .product(name: "DocumentSharing", package: "Swift-Styles"),
+    .product(name: "PaperAndGlass", package: "Swift-Style-Engine"),
+    .product(name: "DocumentSharing", package: "Swift-Style-Engine"),
 ]
 #else
 let ui: [Target.Dependency] = []

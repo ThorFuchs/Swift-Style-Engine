@@ -1,6 +1,6 @@
 // swift-tools-version: 6.1
 // SPDX-License-Identifier: Apache-2.0
-// Adapted for the Swift-Styles repository root.
+// Adapted for the Swift-Style-Engine repository root.
 import PackageDescription
 
 // Client 3: the compatibility facade with FontResolution explicitly enabled.
@@ -10,7 +10,7 @@ let package = Package(
     platforms: [.macOS(.v15), .iOS(.v18), .visionOS(.v2)],
     dependencies: [.package(path: "../..", traits: ["FontResolution"])],
     targets: [
-        .target(name: "FontClient", dependencies: [.product(name: "DesignTokens", package: "Swift-Styles")]),
+        .target(name: "FontClient", dependencies: [.product(name: "DesignTokens", package: "Swift-Style-Engine")]),
         .testTarget(name: "FontClientTests", dependencies: ["FontClient"]),
     ],
     swiftLanguageModes: [.v6]

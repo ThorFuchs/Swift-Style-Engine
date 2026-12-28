@@ -1,4 +1,4 @@
-# Working on Swift-Styles
+# Working on Swift-Style-Engine
 
 Read README.md and PROVENANCE.md before changes. Check the current branch, active pull requests, manifests, tests and resolved dependency graph. This initial snapshot combines development branches. Reconcile later upstream changes by component.
 
@@ -7,4 +7,5 @@ Read README.md and PROVENANCE.md before changes. Check the current branch, activ
 - Use Swift-Color for paint and geometry. Keep font resources and shaping in their providers. Preserve explicit resource IDs, units, origin and revision. Opening a document must work offline.
 - Test data loss before editing stored themes. Keep originals on failure. Keep the resource evidence experiment gated until a real backend proves the binding.
 - Keep public tests independently runnable. Exclude private documents, private links, credentials, personal media and external build-time downloads of source files. Keep Apple integrations conditional.
+- The package was called Swift-Styles before 2.0. File formats, format identifiers and the generator name in written files keep `swift-styles` or `Swift-Styles`, so existing files and golden data stay valid. Never import the old and the new package without the bridge that Swift-Styles 1.3.0 is.
 - Include test commands, platform coverage and remaining limits with the change. Coordinate breaking consumer switches separately. No downstream pin updates or release actions as part of this bootstrap.
