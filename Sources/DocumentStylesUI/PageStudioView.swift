@@ -36,7 +36,8 @@ public struct PageStudioView: View {
                 PageStudioPreview(model: model)
             }
             .navigationTitle(model.style.name)
-            // Inside the detail column. Around the split view it gave the toolbar an opaque background.
+            // Inside the detail column. Around the split view it gave the toolbar an opaque background in a window that
+            // an app makes with AppKit.
             .inspector(isPresented: $showInspector) {
                 PageStudioInspector(model: model)
                     .inspectorColumnWidth(min: 340, ideal: 380, max: 460)
