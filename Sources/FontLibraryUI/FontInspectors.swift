@@ -32,7 +32,8 @@ private struct InspectorPage<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 15) { content }
-                .padding(18)
+                .padding(.vertical, 18)
+                .padding(.horizontal, 14)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
         }
         .scrollContentBackground(.hidden)
@@ -47,6 +48,8 @@ private struct InspectorTabs: View {
             ForEach(FontInspectorTab.allCases, id: \.self) { Text($0.rawValue).tag($0) }
         }
         .pickerStyle(.segmented)
+        // The regular size asks for 322 points and the inspector has 287, so its content was cut off on both sides.
+        .controlSize(.small)
         .labelsHidden()
     }
 }

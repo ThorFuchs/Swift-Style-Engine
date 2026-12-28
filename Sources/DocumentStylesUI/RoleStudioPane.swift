@@ -22,6 +22,8 @@ struct RoleStudioPane: View {
                                 RoleRow(role: role, style: role == .paper ? studio.sheet.paper.background.description
                                                                           : studio.style(for: role))
                                     .tag(role)
+                                    // The header of the section draws a line there already.
+                                    .listRowSeparator(role == group.roles.first ? .hidden : .automatic, edges: .top)
                             }
                         }
                     }
