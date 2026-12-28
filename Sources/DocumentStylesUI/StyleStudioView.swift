@@ -23,6 +23,7 @@ public struct StyleStudioView: View {
     @State private var visibleColumns = NavigationSplitViewVisibility.all
     /// Whether the window is too narrow for the sidebar, the editor and the preview side by side.
     @State private var isNarrow = false
+    @State private var windowWidth = WindowWidth()
     private nonisolated static let wideWindow: CGFloat = 1020
     #endif
 
@@ -37,6 +38,7 @@ public struct StyleStudioView: View {
         columns
             .frame(minWidth: 760, maxWidth: .infinity, maxHeight: .infinity)
             .windowMaterial()
+            .windowWidth(windowWidth)
             .onGeometryChange(for: Bool.self) { $0.size.width < Self.wideWindow } action: { narrow in
                 isNarrow = narrow
                 showInspector = !narrow
@@ -111,7 +113,9 @@ public struct StyleStudioView: View {
     private func togglePreview() {
         showInspector.toggle()
         #if os(macOS)
-        if isNarrow { visibleColumns = showInspector ? .detailOnly : .all }
+        guard isNarrow else { return }
+        windowWidth.hold()
+        visibleColumns = showInspector ? .detailOnly : .all
         #endif
     }
 

@@ -101,6 +101,7 @@ public struct FontLibraryStudio: View {
     @State private var visibleColumns = NavigationSplitViewVisibility.all
     /// Whether the window is too narrow for the sidebar, the families and the inspector side by side.
     @State private var isNarrow = false
+    @State private var windowWidth = WindowWidth()
     private nonisolated static let wideWindow: CGFloat = 1020
     @State private var importing = false
     @State private var systemFamilies: [String] = []
@@ -269,6 +270,7 @@ public struct FontLibraryStudio: View {
         }
         .frame(minWidth: 790, maxWidth: .infinity, minHeight: 500, maxHeight: .infinity)
         .windowMaterial()
+        .windowWidth(windowWidth)
         .onGeometryChange(for: Bool.self) { $0.size.width < Self.wideWindow } action: { narrow in
             isNarrow = narrow
             showsInspector = !narrow
@@ -281,7 +283,9 @@ public struct FontLibraryStudio: View {
 
     private func toggleInspector() {
         showsInspector.toggle()
-        if isNarrow { visibleColumns = showsInspector ? .detailOnly : .all }
+        guard isNarrow else { return }
+        windowWidth.hold()
+        visibleColumns = showsInspector ? .detailOnly : .all
     }
 
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
