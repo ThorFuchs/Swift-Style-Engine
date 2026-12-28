@@ -36,10 +36,11 @@ public struct PageStudioView: View {
                 PageStudioPreview(model: model)
             }
             .navigationTitle(model.style.name)
-        }
-        .inspector(isPresented: $showInspector) {
-            PageStudioInspector(model: model)
-                .inspectorColumnWidth(min: 340, ideal: 380, max: 460)
+            // Inside the detail column. Around the split view it gave the toolbar an opaque background.
+            .inspector(isPresented: $showInspector) {
+                PageStudioInspector(model: model)
+                    .inspectorColumnWidth(min: 340, ideal: 380, max: 460)
+            }
         }
         .toolbar { toolbar }
         .windowMaterial()

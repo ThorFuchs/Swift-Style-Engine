@@ -323,6 +323,14 @@ struct StyleStudioDiagnosticsList: View {
                     .accessibilityLabel("\(diagnostic.severity == .error ? "Error" : "Warning"): \(diagnostic.subject), \(diagnostic.detail)")
             }
             .scrollContentBackground(.hidden)
+            // The list has no edge of its own, so it fades out instead of cutting a line in half.
+            .contentMargins(.bottom, Spacing.l, for: .scrollContent)
+            .mask {
+                VStack(spacing: 0) {
+                    Color.black
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom).frame(height: Spacing.l)
+                }
+            }
             .frame(minHeight: 80, maxHeight: 200)
             .accessibilityIdentifier("style-studio.diagnostics")
         }
