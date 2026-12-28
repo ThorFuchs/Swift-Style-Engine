@@ -10,7 +10,7 @@ let package = Package(
     dependencies: [.package(path: "../..")],
     targets: [
         .executableTarget(
-            name: "office-theme", dependencies: [.product(name: "DocumentStyles", package: "Swift-Styles")])
+            name: "office-theme", dependencies: [.product(name: "DocumentStyles", package: "Swift-Style-Engine")])
     ],
     swiftLanguageModes: [.v6]
 )

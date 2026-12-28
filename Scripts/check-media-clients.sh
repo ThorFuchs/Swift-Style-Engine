@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Runs the two external DocumentMedia clients against this checkout instead of the Swift-Styles revision
-# they pin. Only their Swift-Styles dependency is redirected; their sources and other pins stay as they are.
+# Runs the two external DocumentMedia clients against this checkout instead of the revision they pin. They
+# still name the package Swift-Styles, as it was called before 2.0. Only their Swift-Styles dependency is redirected; their sources and other pins stay as they are.
 # Usage: check-media-clients.sh <Swift-Illustrations checkout> <Swift-Stickers checkout> <work directory>
 set -euo pipefail
 work=$(mkdir -p "$3" && cd "$3" && pwd)
 styles=$(cd "$(dirname "$0")/.." && pwd)
-# The clients name the package "Swift-Styles", so the redirected path must end in that name.
+# SwiftPM takes the identity of a path from its last component, so the link carries the old name.
 ln -sfn "$styles" "$work/Swift-Styles"
 redirect() {  # <source client directory> <copy>
   rm -rf "$2" && cp -R "$1" "$2" && rm -f "$2/Package.resolved"

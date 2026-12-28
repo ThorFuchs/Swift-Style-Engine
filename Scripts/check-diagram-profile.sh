@@ -2,15 +2,15 @@
 # SPDX-License-Identifier: Apache-2.0
 # Runs client 10 in its three configurations, each with its own build directory, and compares the role
 # matrices with the recorded ones in Docs/DiagramProfile.
-#   check-diagram-profile.sh <work directory> [<Swift-Styles commit on GitHub>]
-# With a commit, a copy of the client outside this checkout takes Swift-Styles from GitHub.
+#   check-diagram-profile.sh <work directory> [<Swift-Style-Engine commit on GitHub>]
+# With a commit, a copy of the client outside this checkout takes Swift-Style-Engine from GitHub.
 set -euo pipefail
 styles=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mkdir -p "$1" && cd "$1" && pwd)
 client="$styles/Clients/10-DiagramProfile"
-unset SWIFT_STYLES_REVISION
+unset STYLE_ENGINE_REVISION
 if [ -n "${2:-}" ]; then
-  export SWIFT_STYLES_REVISION="$2"
+  export STYLE_ENGINE_REVISION="$2"
   rm -rf "$work/client" && mkdir "$work/client"
   cp -R "$client/Package.swift" "$client/Sources" "$work/client/"
   client="$work/client"

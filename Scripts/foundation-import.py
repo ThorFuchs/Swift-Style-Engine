@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-# Splits the Swift-Graphics-Design foundation set into the part Swift-Styles owns, or checks that the
+# Splits the Swift-Graphics-Design foundation set into the part Swift-Style-Engine owns, or checks that the
 # bundled files still equal it.
 #   foundation-import.py check|write
 # The source is the recorded copy in Golden/GraphicsDesign-f37d137.
-# Swift-Styles owns the dimension, font and typography tokens and the semantic colour aliases.
+# Swift-Style-Engine owns the dimension, font and typography tokens and the semantic colour aliases.
 # The named colours and ramps (concrete colour values) are not copied: they belong in Swift-Color.
 # Paths are kept verbatim.
 import hashlib, json, sys

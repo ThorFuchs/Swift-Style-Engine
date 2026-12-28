@@ -1,5 +1,7 @@
 # Source provenance
 
+This repository continues [Swift-Styles](https://github.com/ThorFuchs/Swift-Styles) from commit `f0c6cea` (1.2.0) with its full history. The tags and releases up to 1.2.0 stay there. "This repository" below includes that history.
+
 Both upstream repositories distribute Swift sources under Apache 2.0. Their identical [license](LICENSE) is included. This is a local integration snapshot from open development branches. Keep these records with the sources.
 
 - [Swift-DesignTokens, e12ff76](https://github.com/ThorFuchs/Swift-DesignTokens/tree/e12ff7675dc9d62d39b7f45504ae67fa2d334f99/Probes/SwiftStyles) supplies `Styles`, `Golden` and the four `Clients`. It includes the CT-D01 candidate from [9ab3771](https://github.com/ThorFuchs/Swift-DesignTokens/tree/9ab3771b0da8049bd87f7ce19199e77cd3623020). The sorted-key reference was generated against [c8b2f10](https://github.com/ThorFuchs/Swift-DesignTokens/tree/c8b2f105cb5439fea97fb23048e5b6461308c345).

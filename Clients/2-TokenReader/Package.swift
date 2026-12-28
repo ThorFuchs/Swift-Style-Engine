@@ -1,6 +1,6 @@
 // swift-tools-version: 6.0
 // SPDX-License-Identifier: Apache-2.0
-// Adapted for the Swift-Styles repository root.
+// Adapted for the Swift-Style-Engine repository root.
 import PackageDescription
 
 // Client 2: portable token reader plus the document-role adapter, default traits.
@@ -10,8 +10,8 @@ let package = Package(
     dependencies: [.package(path: "../..")],
     targets: [
         .target(name: "TokenReaderClient", dependencies: [
-            .product(name: "DesignTokensCore", package: "Swift-Styles"),
-            .product(name: "DocumentStyleTokens", package: "Swift-Styles"),
+            .product(name: "DesignTokensCore", package: "Swift-Style-Engine"),
+            .product(name: "DocumentStyleTokens", package: "Swift-Style-Engine"),
         ]),
         .testTarget(name: "TokenReaderClientTests", dependencies: ["TokenReaderClient"]),
     ],

@@ -1,6 +1,6 @@
 // swift-tools-version: 6.1
 // SPDX-License-Identifier: Apache-2.0
-// Adapted for the Swift-Styles repository root.
+// Adapted for the Swift-Style-Engine repository root.
 import PackageDescription
 
 // Client 4: mixed graph. Styles is required with default traits (FontResolution off)
@@ -26,7 +26,7 @@ let package = Package(
         .package(url: "https://github.com/ThorFuchs/Swift-Typography.git", "0.3.0"..<"0.4.0"),
     ],
     targets: [
-        .target(name: "ModelOnly", dependencies: [.product(name: "DocumentStyles", package: "Swift-Styles")]),
+        .target(name: "ModelOnly", dependencies: [.product(name: "DocumentStyles", package: "Swift-Style-Engine")]),
         .target(name: "Renderer", dependencies: [.product(name: "FontIntegration", package: "FontIntegration")]),
         .target(name: "HostTypography", dependencies: [
             .product(name: "Typography", package: "Swift-Typography"),
