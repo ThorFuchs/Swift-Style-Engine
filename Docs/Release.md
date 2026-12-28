@@ -75,6 +75,7 @@ merging a change of `VERSION` publishes: `.github/workflows/release.yml` tags th
 | `DocumentMedia` | `DocumentStyles` (digest only) | Optional media providers, contract v1 ([DocumentMedia.md](DocumentMedia.md)). A pure model client links no media. |
 | `FontLibrary` | Foundation | Personal font library and optional Google Fonts operations. |
 | `DocumentStylesUI`, `FontLibraryUI` | Apple only | Studio windows on the portable models. |
+| `PaperAndGlass`, `DocumentSharing` | Apple only, no other product | Surfaces, sharing and printing of an app itself. No document styles, no texts. |
 
 The default build fetches only Swift-Color (`from: "0.2.0"`, resolved 0.2.1 `26a8b4b`). `FontResolution` adds
 Swift-Typography (`"0.3.1"..<"0.4.0"`, since 0.2.1 `from: "0.3.1"`, resolved 0.3.1 `3e729f8`) and, through it, Swift-Fonts (resolved 0.3.1
@@ -157,6 +158,7 @@ python3 Scripts/check-graph.py . fontresolution .build-fontresolution   # one Co
 | 14-LaTeXTheme | A theme as a LaTeX package; `Scripts/check-latex-theme.sh` checks text, fonts and colors of the pages. |
 | 15-OfficeTheme | A theme as Word and OpenDocument styles; `Scripts/check-office-theme.sh` compares the pages with the same sample in HTML. |
 | 17-StableConsumers | Charts and a document with the engines, resolved by version; [Consumers.md](Consumers.md) compares two versions of Swift-Styles. |
+| 18-SurfaceGallery | Every surface of `PaperAndGlass` in one window, with `ShareFileButton` (macOS, iOS and iPadOS). |
 
 ## Migration notes for consumers
 

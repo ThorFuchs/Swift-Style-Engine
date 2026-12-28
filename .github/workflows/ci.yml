@@ -197,13 +197,22 @@ jobs:
         # An iOS bundle is flat. codesign refuses one that has a folder named Resources next to its Info.plist.
         run: |
           set -euo pipefail
-          for scheme in DesignTokens DocumentStyleTokens DocumentStylesUI FontLibrary FontLibraryUI; do
+          for scheme in DesignTokens DocumentStyleTokens DocumentStylesUI FontLibrary FontLibraryUI PaperAndGlass DocumentSharing; do
             xcodebuild build -quiet -scheme "$scheme" -destination 'generic/platform=iOS Simulator' \
               -derivedDataPath "$RUNNER_TEMP/ios" CODE_SIGNING_ALLOWED=NO
           done
           for target in DesignTokensCore DesignTokens FontLibrary; do
             codesign --force --sign - "$RUNNER_TEMP/ios/Build/Products/Debug-iphonesimulator/Swift-Styles_$target.bundle"
           done
+      - name: Gallery of the app surfaces
+        working-directory: Swift-Styles
+        run: Clients/18-SurfaceGallery/pictures.sh "$RUNNER_TEMP/surface-gallery"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: surface-gallery-macos
+          path: ${{ runner.temp }}/surface-gallery
+          if-no-files-found: ignore
       - name: FontResolution (separate build directory)
         working-directory: Swift-Styles
         run: |

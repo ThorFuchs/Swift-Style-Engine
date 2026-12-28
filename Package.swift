@@ -7,6 +7,9 @@ import PackageDescription
 let appleProducts: [Product] = [
     .library(name: "DocumentStylesUI", targets: ["DocumentStylesUI"]),
     .library(name: "FontLibraryUI", targets: ["FontLibraryUI"]),
+    // The look of an app itself, not of its documents. Both need nothing else from this package.
+    .library(name: "PaperAndGlass", targets: ["PaperAndGlass"]),
+    .library(name: "DocumentSharing", targets: ["DocumentSharing"]),
 ]
 let appleTargets: [Target] = [
     .target(name: "DocumentStylesUI", dependencies: [
@@ -16,6 +19,10 @@ let appleTargets: [Target] = [
     ]),
     .target(name: "FontLibraryUI", dependencies: ["FontLibrary", "ResourceDelivery"]),
     .testTarget(name: "FontLibraryUITests", dependencies: ["FontLibraryUI"]),
+    .target(name: "PaperAndGlass"),
+    .testTarget(name: "PaperAndGlassTests", dependencies: ["PaperAndGlass"]),
+    .target(name: "DocumentSharing"),
+    .testTarget(name: "DocumentSharingTests", dependencies: ["DocumentSharing"]),
 ]
 #else
 let appleProducts: [Product] = []
