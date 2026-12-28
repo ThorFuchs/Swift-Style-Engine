@@ -13,11 +13,11 @@ let appleProducts: [Product] = [
 ]
 let appleTargets: [Target] = [
     .target(name: "DocumentStylesUI", dependencies: [
-        "DocumentStyles", "DocumentStyleTokens", "DesignTokensCore", "ResourceDelivery",
+        "DocumentStyles", "DocumentStyleTokens", "DesignTokensCore", "ResourceDelivery", "PaperAndGlass",
         .product(name: "ColorKit", package: "Swift-Color"),
         .product(name: "Paint", package: "Swift-Color"),
     ]),
-    .target(name: "FontLibraryUI", dependencies: ["FontLibrary", "ResourceDelivery"]),
+    .target(name: "FontLibraryUI", dependencies: ["FontLibrary", "ResourceDelivery", "PaperAndGlass"]),
     .testTarget(name: "FontLibraryUITests", dependencies: ["FontLibraryUI"]),
     .target(name: "PaperAndGlass"),
     .testTarget(name: "PaperAndGlassTests", dependencies: ["PaperAndGlass"]),

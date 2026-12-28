@@ -2,6 +2,7 @@
 import DesignTokensCore
 import DocumentStyleTokens
 import DocumentStyles
+import PaperAndGlass
 import SwiftUI
 
 /// A Style Studio window: one document's style with its uses, styles, colors, palettes, scale, surfaces and fonts.
@@ -9,6 +10,9 @@ import SwiftUI
 /// The sidebar picks the part to edit, the inspector shows light and dark side by side with the
 /// diagnostics. Apply writes either for this document only or for every document that uses the
 /// style; Cancel drops the window's edits. Open one view per window, each with its own model.
+///
+/// On the Mac the view brings the look of its window: the system's material behind it and the editor on paper.
+/// The host adds no `windowMaterial()` of its own.
 public struct StyleStudioView: View {
     @Bindable private var model: StyleStudioModel
     private let fonts: FontSessionModel
@@ -32,6 +36,7 @@ public struct StyleStudioView: View {
         // A narrow window starts without the preview. There the preview takes the place of the sidebar.
         columns
             .frame(minWidth: 760, maxWidth: .infinity, maxHeight: .infinity)
+            .windowMaterial()
             .onGeometryChange(for: Bool.self) { $0.size.width < Self.wideWindow } action: { narrow in
                 isNarrow = narrow
                 showInspector = !narrow
@@ -62,10 +67,13 @@ public struct StyleStudioView: View {
             sidebar
         } detail: {
             HStack(spacing: 0) {
-                editor
+                editor.paperPanel()
                 if showInspector {
-                    Divider()
-                    StyleStudioPreviewPane(model: model).frame(width: 280)
+                    // The samples are paper themselves. The room before them is that around the editor's sheet.
+                    StyleStudioPreviewPane(model: model)
+                        .padding(.vertical, Spacing.m)
+                        .padding(.trailing, Spacing.m)
+                        .frame(width: 280)
                 }
             }
             .navigationTitle(title)
@@ -122,7 +130,7 @@ public struct StyleStudioView: View {
     private var editor: some View {
         VStack(spacing: 0) {
             if let message = model.message {
-                StyleStudioBanner(text: message)
+                StudioBanner(text: message, identifier: "style-studio.message")
             }
             detail
                 // The width comes from the column, however wide the content would like to be.
@@ -202,8 +210,10 @@ public struct StyleStudioView: View {
     }
 }
 
-struct StyleStudioBanner: View {
+/// A message above the content of a studio window.
+struct StudioBanner: View {
     let text: String
+    let identifier: String
 
     var body: some View {
         Label(text, systemImage: "exclamationmark.triangle")
@@ -212,7 +222,7 @@ struct StyleStudioBanner: View {
             .padding(10)
             .background(.yellow.opacity(0.18))
             .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("style-studio.message")
+            .accessibilityIdentifier(identifier)
     }
 }
 
@@ -260,7 +270,8 @@ struct StyleStudioPreviewPane: View {
                         Text(mode == .light ? "Light" : "Dark").font(.caption.weight(.semibold))
                         ThemePreview(theme: compiled.theme, mode: mode, zoom: 0.8)
                             .frame(minHeight: 180)
-                            .clipShape(RoundedRectangle(cornerRadius: 6))
+                            .clipShape(.rect(cornerRadius: Radius.inset, style: .continuous))
+                            .paper(fill: .clear, cornerRadius: Radius.inset)
                             .accessibilityElement(children: .contain)
                             .accessibilityLabel(mode == .light ? "Light preview" : "Dark preview")
                     }
@@ -271,7 +282,9 @@ struct StyleStudioPreviewPane: View {
             }
             StyleStudioDiagnosticsList(diagnostics: model.preview.diagnostics)
         }
+        #if !os(macOS)
         .padding(10)
+        #endif
     }
 }
 
@@ -309,6 +322,7 @@ struct StyleStudioDiagnosticsList: View {
                     .help(diagnostic.description)
                     .accessibilityLabel("\(diagnostic.severity == .error ? "Error" : "Warning"): \(diagnostic.subject), \(diagnostic.detail)")
             }
+            .scrollContentBackground(.hidden)
             .frame(minHeight: 80, maxHeight: 200)
             .accessibilityIdentifier("style-studio.diagnostics")
         }

@@ -2,6 +2,7 @@
 #if os(macOS)
 import AppKit
 import FontLibrary
+import PaperAndGlass
 import ResourceDelivery
 import SwiftUI
 
@@ -81,6 +82,9 @@ struct FontLibraryItem: Identifiable {
 ///
 /// Windows that share a ``FontLibraryModel`` show the same library. What is
 /// selected belongs to the window.
+///
+/// The view brings the look of its window: the system's material behind it and the families on paper.
+/// The host adds no `windowMaterial()` of its own.
 public struct FontLibraryStudio: View {
     let model: FontLibraryModel
     let loadable: LoadableFontsModel?
@@ -211,9 +215,10 @@ public struct FontLibraryStudio: View {
         } detail: {
             HStack(spacing: 0) {
                 detail.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .paperPanel()
                 if showsInspector {
-                    Divider()
-                    inspector.frame(width: 315).frame(maxHeight: .infinity)
+                    // The toolbar has no background of its own, so the inspector's content ends below it.
+                    inspector.frame(width: 315).frame(maxHeight: .infinity).clipped()
                 }
             }
             .toolbar { toolbar }
@@ -263,6 +268,7 @@ public struct FontLibraryStudio: View {
             model.clearFailure()
         }
         .frame(minWidth: 790, maxWidth: .infinity, minHeight: 500, maxHeight: .infinity)
+        .windowMaterial()
         .onGeometryChange(for: Bool.self) { $0.size.width < Self.wideWindow } action: { narrow in
             isNarrow = narrow
             showsInspector = !narrow

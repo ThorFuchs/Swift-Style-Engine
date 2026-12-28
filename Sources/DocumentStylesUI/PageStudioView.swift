@@ -1,5 +1,6 @@
 #if canImport(SwiftUI)
 import DocumentStyles
+import PaperAndGlass
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -8,6 +9,9 @@ import UniformTypeIdentifiers
 ///
 /// Built-in page styles can be looked at and duplicated. Personal ones are edited in a draft that
 /// Save writes to the library. Open one view per window, each with its own model.
+///
+/// On the Mac the view puts the system's material behind its window, and the sample pages are the paper on it.
+/// The host adds no `windowMaterial()` of its own.
 public struct PageStudioView: View {
     @Bindable private var model: PageStudioModel
     @State private var showInspector = true
@@ -24,7 +28,10 @@ public struct PageStudioView: View {
         } detail: {
             VStack(spacing: 0) {
                 if let message = model.message ?? model.problem {
-                    PageStudioBanner(text: message)
+                    StudioBanner(text: message, identifier: "page-studio.message")
+                        .clipShape(.rect(cornerRadius: Radius.inset, style: .continuous))
+                        .paper(cornerRadius: Radius.inset)
+                        .padding([.horizontal, .top], Spacing.m)
                 }
                 PageStudioPreview(model: model)
             }
@@ -35,6 +42,7 @@ public struct PageStudioView: View {
                 .inspectorColumnWidth(min: 340, ideal: 380, max: 460)
         }
         .toolbar { toolbar }
+        .windowMaterial()
         .confirmationDialog("Discard the edits of “\(model.style.name)”?", isPresented: $confirmRevert) {
             Button("Discard Changes", role: .destructive) { model.revert() }
             Button("Continue Editing", role: .cancel) {}
@@ -150,20 +158,6 @@ public struct PageStudioView: View {
     }
 }
 
-private struct PageStudioBanner: View {
-    let text: String
-
-    var body: some View {
-        Label(text, systemImage: "exclamationmark.triangle")
-            .font(.callout)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(10)
-            .background(.yellow.opacity(0.18))
-            .accessibilityElement(children: .combine)
-            .accessibilityIdentifier("page-studio.message")
-    }
-}
-
 /// A page style as a file to export.
 private struct PageStyleFile: FileDocument {
     static let readableContentTypes: [UTType] = [.json]
@@ -210,6 +204,10 @@ private struct PageStudioPreview: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+            #if os(macOS)
+            // The toolbar has no background of its own, so the pages end below it.
+            .clipped()
+            #endif
             Divider()
             HStack(alignment: .top) {
                 Toggle("Show Margins", isOn: $showMargins)

@@ -31,6 +31,10 @@ WindowGroup {
 - With Reduce Transparency the system makes material and glass opaque, and the toolbar gets its background back. With Increase Contrast edges and highlights are stronger. An app does nothing for either.
 - Before macOS 26 and iOS 26 there is no Liquid Glass, and `floatingPanel` uses a standard material. On visionOS it uses that system's own glass.
 
+## The studio windows
+
+`StyleStudioView`, `PageStudioView` and `FontLibraryStudio` bring this look on the Mac: the window's material, and the editor, the sample pages or the families on paper. An app that opens one in a window of its own adds nothing. Give each its own window, because the material reaches the whole window it is in.
+
 ## Sharing
 
 ```swift
