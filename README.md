@@ -13,6 +13,8 @@ A modular Swift style package. The first path goes from a local DTCG resolver th
 | `FontLibrary` | Personal library, storage, imports, favorites, collections and optional Google Fonts operations. |
 | `DocumentStylesUI` | Apple studio windows on the style project model: `StyleStudioView` (uses, styles per document role, colors, [palettes and gradients](Docs/ColorTools.md), scale, surfaces, fonts, light and dark preview, apply only here or for all uses) and `FontStudioView` (discover the catalog, load a family the app doesn't contain when the person asks, use checked faces, import a personal file with license and origin). `FontSessionModel` gives every window the same session faces. `HarmonyPicker`, `GradientEditor` and `MeshEditor` work in any window. `StyleExportView` exports a style, for example as a Word template. The older `ThemeEditorView` stays. |
 | `FontLibraryUI` | SwiftUI surfaces for the personal font library: a simple list and the [library window](Docs/FontLibrary.md). |
+| `PaperAndGlass` | The look of an app itself: window material, paper, cards, panels of Liquid Glass, distances, corners and text roles for macOS, iOS and iPadOS. See [Docs/PaperAndGlass.md](Docs/PaperAndGlass.md). |
+| `DocumentSharing` | Share, drag and copy a file that an app made, and print a PDF, with the system's own panels. |
 
 ```swift
 import DesignTokensCore
@@ -55,6 +57,7 @@ Scripts/check-resource-delivery.sh <new work-dir>
 Scripts/check-diagram-profile.sh <out-dir> [<Swift-Styles commit on GitHub>]
 Scripts/check-chart-scales.sh <out-dir> [<Swift-Styles commit on GitHub>]
 swift run --package-path Clients/6-StudioUI studio-ui-check Examples/Petrol <out-dir> --font-root <Swift-Fonts checkout> # macOS only
+Clients/18-SurfaceGallery/app.sh macos # macOS only, prints the path of the app
 Scripts/render-petrol.sh <out-dir> <Swift-Fonts checkout at 3bc747f>
 Scripts/check-page-style.sh <out-dir>
 Scripts/check-latex-theme.sh <out-dir>
@@ -92,7 +95,7 @@ Use fresh build directories to inspect checkouts. The compatibility build requir
 
 ## Stability
 
-From 1.0.0 on the package follows [semantic versioning](https://semver.org). `DocumentStyles`, `DocumentMedia`, `ResourceDelivery`, `FontLibrary` and `FontLibraryUI` break only with a new major version.
+From 1.0.0 on the package follows [semantic versioning](https://semver.org). `DocumentStyles`, `DocumentMedia`, `ResourceDelivery`, `FontLibrary`, `FontLibraryUI`, `PaperAndGlass` and `DocumentSharing` break only with a new major version.
 
 Four products are excepted, because their API shows types of packages that are below 1.0:
 
