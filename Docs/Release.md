@@ -3,7 +3,7 @@
 State of the first release candidate on `main` (issue #2) and what tagging it still needs. Nothing here
 tags, publishes or changes another repository.
 
-**1.2.0**: [release notes](Releases/1.2.0.md) with fonts that are installed on the device.
+**1.2.0**: [release notes](Releases/1.2.0.md) with fonts that are installed on the device, and two products for the look of an app.
 
 **1.1.0**: [release notes](Releases/1.1.0.md) with patterns and font files for document writers.
 
