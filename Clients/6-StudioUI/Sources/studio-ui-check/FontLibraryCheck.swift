@@ -96,6 +96,20 @@ func checkFontLibrary(_ fonts: [URL]) async throws {
         }
         window.close()
     }
+
+    // Without the catalog, a window that asks for it opens the library.
+    for shows in [true, false] {
+        let window = show(FontLibraryStudio(model: model, section: .google, showsGoogleFonts: shows))
+        await pause(900)
+        let labels = tree(window).map(\.label)
+        check(labels.contains { $0.contains("Google Fonts") } == shows,
+              "font library: the Google Fonts catalog is \(shows ? "offered" : "left out")")
+        if !shows {
+            check(labels.contains { $0.hasPrefix(family) }, "font library: the library opens in its place")
+            capture(window, "font-library-without-google")
+        }
+        window.close()
+    }
 }
 
 /// The window in 800 points: without the inspector, then with it in place of the sidebar.

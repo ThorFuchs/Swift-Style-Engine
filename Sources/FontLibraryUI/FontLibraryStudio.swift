@@ -89,6 +89,7 @@ public struct FontLibraryStudio: View {
     let model: FontLibraryModel
     let loadable: LoadableFontsModel?
     let note: String?
+    let showsGoogleFonts: Bool
 
     @State private var section: FontLibrarySection?
     @State private var selection: String?
@@ -122,14 +123,18 @@ public struct FontLibraryStudio: View {
     ///   - family: The family of the library that is selected first.
     ///   - note: What the app uses the fonts for or can't do with them,
     ///     shown in the inspector.
+    ///   - showsGoogleFonts: Whether the window offers the Google Fonts
+    ///     catalog, which needs an API key. Fonts installed from there stay
+    ///     in the library. Without the catalog, `.google` opens the library.
     public init(
         model: FontLibraryModel, loadable: LoadableFontsModel? = nil, section: FontLibrarySection = .library,
-        family: String? = nil, note: String? = nil
+        family: String? = nil, note: String? = nil, showsGoogleFonts: Bool = true
     ) {
         self.model = model
         self.loadable = loadable
         self.note = note
-        _section = State(initialValue: section)
+        self.showsGoogleFonts = showsGoogleFonts
+        _section = State(initialValue: section == .google && !showsGoogleFonts ? .library : section)
         _selection = State(initialValue: family.map { FontLibraryItem.id($0, .library) })
     }
 
@@ -311,7 +316,7 @@ public struct FontLibraryStudio: View {
                 row(.all, "square.stack")
                 row(.library, "square.and.arrow.down")
                 row(.system, "desktopcomputer")
-                row(.google, "globe")
+                if showsGoogleFonts { row(.google, "globe") }
                 if loadable?.isAvailable == true { row(.loadable, "arrow.down.circle") }
             }
             Section("Shortcuts") {
@@ -439,7 +444,8 @@ public struct FontLibraryStudio: View {
         switch current {
         case .favorites: "Mark a font with the star in the inspector to find it here."
         case .collection: "Add fonts with “Add to Collection” in a font’s context menu."
-        default: "Import .ttf or .otf files, or download from Google Fonts."
+        default: showsGoogleFonts
+            ? "Import .ttf or .otf files, or download from Google Fonts." : "Import .ttf or .otf files."
         }
     }
 

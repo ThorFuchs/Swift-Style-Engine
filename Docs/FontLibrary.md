@@ -21,6 +21,9 @@ Every window that uses the same `FontLibraryModel` shows the same library.
 
 Pass `section:` and `family:` to open it in a certain place, and `note:` to say what your app does with the fonts.
 
+The Google Fonts catalog needs an API key that the person enters. `showsGoogleFonts: false` leaves it out of the window. Fonts
+that were installed from there stay in the library with their license.
+
 ## Families to load on demand
 
 ```swift
