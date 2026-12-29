@@ -205,10 +205,12 @@ extension CompiledStyleProject {
 
     /// A Typst theme module (`theme.typ`) from DocumentStyles and a wrapper (`style.typ`) that
     /// adds the tiles. CSS pixels become points once here: `ptPerPx` 0.75 makes 16 px 12 pt.
-    /// A font that has to be installed must be among `availableFamilies`; no fallback takes its place.
+    /// A font that has to be installed and a web font must be among `availableFamilies`; no fallback takes its place.
     public func typst(availableFamilies: Set<String>) throws -> (theme: StyleTargetOutput, style: StyleTargetOutput) {
         let absent = Set(installedFonts.map(\.familyName)).subtracting(availableFamilies)
         guard absent.isEmpty else { throw InstalledFontError.notInstalled(absent.sorted()) }
+        let notLoaded = Set(webFamilies.keys).subtracting(availableFamilies)
+        guard notLoaded.isEmpty else { throw WebFontError.notLoaded(notLoaded.sorted()) }
         let module = TypstThemeProjector.module(
             for: resolved, options: TypstThemeOptions(availableFamilies: availableFamilies, generator: "Swift-Styles"))
         var themeDiagnostics = module.diagnostics.map {

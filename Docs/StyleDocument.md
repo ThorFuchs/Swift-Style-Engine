@@ -71,6 +71,63 @@ In the file it is an entry of `families`:
 - Apple's private names, which start with a dot, are refused. Use `.system()`.
 - Older versions open such a file and keep the field, but treat the name as a plain one and use the generic family instead.
 
+## Web fonts
+
+A style can take a font from Google Fonts, by the address of its page or of its CSS link. No API key is needed.
+
+```swift
+let web = try FontFamilyBinding.web("https://fonts.google.com/specimen/Literata", generic: .serif)  // no network
+
+import WebFonts
+let loader = WebFontLoader(store: ResourceStore(root: folder))
+let loaded = try await loader.load(web)                              // only after the person asked for it
+try draft.useWebFont("font.body", loaded)
+let result = try StyleExporter.export(style, as: .word, webFonts: loader.catalog)
+```
+
+In the file it is an entry of `families` with the version, the license and the digest of every file:
+
+```json
+"font.body": {
+  "family": "Literata", "generic": "serif",
+  "web": {
+    "provider": "google-fonts", "version": "v40", "license": "SIL Open Font License 1.1",
+    "faces": [{ "weight": 400, "style": "normal", "postScriptName": "Literata-Regular", "sha256": "…" }]
+  }
+}
+```
+
+What is checked:
+
+- **The address.** Only `https://fonts.google.com/specimen/…` and `https://fonts.googleapis.com/css2?family=…` (or `css`) are
+  read, and only the family name is taken from them. The address itself is never requested.
+- **The license.** The family needs an open license in Google's public font repository. Its text is kept beside the font. Google
+  also serves a few fonts without one, such as Product Sans. They are refused.
+- **The files.** They come from `fonts.gstatic.com`, without redirects and up to a size limit. Each has to be a complete font
+  that has the same family name inside. If one check fails, nothing is kept.
+
+What happens then:
+
+- Opening, compiling and exporting a style never use the network. The files stay in the store and are found by their digest.
+- If a file is missing, `StyleExporter`, `typst(availableFamilies:)` and `nativeText` throw `WebFontError.notLoaded` with the
+  names, and nothing takes the font's place. The style still opens and can be edited, and Style Studio shows a warning. An app
+  that draws a compiled style itself calls `compiled.checkWebFonts(loader.catalog)` first.
+- `load` gets exactly the files that the style names. If Google has others by now, it throws `WebFontLoadError.changed`.
+  `acceptingChanges: true` takes the new ones.
+- `load` asks for regular and bold, upright and italic. Pass `cuts` for other weights, for example from
+  `compiled.fontCuts(of:)`. Cuts that the family lacks are left out.
+- An exported file names the font and doesn't contain it. The export has the note `web-font-needed`.
+- Older versions open such a file and keep the field, but treat the name as a plain one.
+
+For Font Studio, set `fonts.webFonts = WebFontLoader(store: store)` on the `FontSessionModel`. **Use** then has the button
+“Google Font…” and lists web fonts of the style that aren't loaded. Without it, neither is shown.
+
+Google sees the network address of a person who loads a font. Say so in the app's privacy notes. A sandboxed Mac app needs the
+entitlement `com.apple.security.network.client`.
+
+Google doesn't document that it sends complete TrueType files to programs that aren't browsers. If that changes, loading stops
+with an error, and fonts that were loaded before keep working.
+
 ## Older files
 
 `StyleDocument.open(_:)` also takes

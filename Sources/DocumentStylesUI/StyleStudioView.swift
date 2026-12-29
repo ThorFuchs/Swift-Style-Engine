@@ -48,7 +48,10 @@ public struct StyleStudioView: View {
                 if isNarrow, columns != .detailOnly { showInspector = false }
             }
         #else
-        columns.task { await model.requestInstalledFonts() }
+        columns.task {
+            if let loader = fonts.webFonts { model.webFonts = loader.catalog }
+            await model.requestInstalledFonts()
+        }
         #endif
     }
 

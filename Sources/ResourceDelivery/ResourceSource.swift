@@ -58,7 +58,7 @@ public struct HTTPResourceSource: ResourceSource {
 
 /// One request. Collects the response in memory and cancels it once it exceeds the announced size.
 /// Uses the delegate API because the streaming one isn't available in Foundation on Linux.
-private final class BoundedTransfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+package final class BoundedTransfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     private let lock = NSLock()
     private let maximum: Int
     private let path: String
@@ -71,7 +71,7 @@ private final class BoundedTransfer: NSObject, URLSessionDataDelegate, @unchecke
         self.path = path
     }
 
-    static func data(from url: URL, maximum: Int, path: String, timeout: TimeInterval) async throws -> Data {
+    package static func data(from url: URL, maximum: Int, path: String, timeout: TimeInterval, userAgent: String? = nil) async throws -> Data {
         try Task.checkCancellation()
         let configuration = URLSessionConfiguration.ephemeral
         configuration.timeoutIntervalForRequest = timeout
@@ -82,7 +82,9 @@ private final class BoundedTransfer: NSObject, URLSessionDataDelegate, @unchecke
         let session = URLSession(configuration: configuration, delegate: transfer, delegateQueue: nil)
         // The session keeps its delegate until it is invalidated.
         defer { session.finishTasksAndInvalidate() }
-        let task = session.dataTask(with: url)
+        var request = URLRequest(url: url)
+        if let userAgent { request.setValue(userAgent, forHTTPHeaderField: "User-Agent") }
+        let task = session.dataTask(with: request)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
                 transfer.lock.withLock { transfer.continuation = continuation }
@@ -93,7 +95,7 @@ private final class BoundedTransfer: NSObject, URLSessionDataDelegate, @unchecke
         }
     }
 
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+    package func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
                     completionHandler: @escaping (URLSession.ResponseDisposition) -> Void) {
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else {
@@ -103,7 +105,7 @@ private final class BoundedTransfer: NSObject, URLSessionDataDelegate, @unchecke
         completionHandler(.allow)
     }
 
-    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+    package func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
         let exceeded = lock.withLock { () -> Bool in
             guard failure == nil else { return false }
             guard received.count + data.count <= maximum else {
@@ -116,12 +118,12 @@ private final class BoundedTransfer: NSObject, URLSessionDataDelegate, @unchecke
         if exceeded { dataTask.cancel() }
     }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+    package func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
                     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void) {
         completionHandler(nil)
     }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+    package func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
         let (waiting, result): (CheckedContinuation<Data, any Error>?, Result<Data, any Error>) = lock.withLock {
             defer { continuation = nil }
             if let failure { return (continuation, .failure(failure)) }

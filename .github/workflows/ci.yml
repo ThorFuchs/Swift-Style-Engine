@@ -78,6 +78,11 @@ jobs:
       - name: Fonts loaded on demand from a local server, then reopened offline
         working-directory: Swift-Style-Engine
         run: Scripts/check-resource-delivery.sh "$RUNNER_TEMP/resource-delivery"
+      - name: Web fonts from the real Google Fonts
+        # Only by hand, so that a change at Google doesn't stop a pull request.
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: Swift-Style-Engine
+        run: swift run --package-path Clients/19-WebFonts web-fonts
       - name: External DocumentMedia clients (Swift-Illustrations)
         uses: actions/checkout@v4
         with:
@@ -197,7 +202,7 @@ jobs:
         # An iOS bundle is flat. codesign refuses one that has a folder named Resources next to its Info.plist.
         run: |
           set -euo pipefail
-          for scheme in DesignTokens DocumentStyleTokens DocumentStylesUI FontLibrary FontLibraryUI PaperAndGlass DocumentSharing; do
+          for scheme in DesignTokens DocumentStyleTokens DocumentStylesUI WebFonts FontLibrary FontLibraryUI PaperAndGlass DocumentSharing; do
             xcodebuild build -quiet -scheme "$scheme" -destination 'generic/platform=iOS Simulator' \
               -derivedDataPath "$RUNNER_TEMP/ios" CODE_SIGNING_ALLOWED=NO
           done
@@ -236,6 +241,11 @@ jobs:
       - name: Fonts loaded on demand from a local server, then reopened offline
         working-directory: Swift-Style-Engine
         run: Scripts/check-resource-delivery.sh "$RUNNER_TEMP/resource-delivery"
+      - name: Web fonts from the real Google Fonts
+        # Only by hand, so that a change at Google doesn't stop a pull request.
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: Swift-Style-Engine
+        run: swift run --package-path Clients/19-WebFonts web-fonts
       - name: Font provider at the bound revision
         uses: actions/checkout@v4
         with:

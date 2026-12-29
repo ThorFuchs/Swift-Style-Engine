@@ -216,6 +216,18 @@ public struct FontStudioView: View {
                         Text("The document keeps these fonts. No other font takes their place in the style.")
                     }
                 }
+                if let loader = fonts.webFonts {
+                    let missing = WebFontRequest.missing(in: style, loader: loader)
+                    if !missing.isEmpty {
+                        Section {
+                            ForEach(missing) { MissingWebFontRow(request: $0, style: style, loader: loader) }
+                        } header: {
+                            Text("Missing Web Fonts")
+                        } footer: {
+                            Text(WebFontRequest.notice)
+                        }
+                    }
+                }
                 Section {
                     ForEach(style.fontSelectors, id: \.self) { selector in
                         SelectorPicker(selector: selector, style: style, fonts: fonts, entries: selection.entries)
@@ -408,6 +420,7 @@ private struct SelectorPicker: View {
     let fonts: FontSessionModel
     let entries: [FontSelection.Entry]
     @State private var choosing = false
+    @State private var addingWebFont = false
 
     private var selection: Binding<String> {
         // Xcode's Swift 6.3.3 crashes when the method itself is the setter.
@@ -438,12 +451,20 @@ private struct SelectorPicker: View {
                     choosing = false
                 }
             }
+        if let loader = fonts.webFonts {
+            Button("Google Font…") { addingWebFont = true }
+                .accessibilityLabel("Google font for \(selector)")
+                .accessibilityIdentifier("font-studio.web.\(selector)")
+                .sheet(isPresented: $addingWebFont) {
+                    WebFontSheet(selector: selector, style: style, loader: loader) { addingWebFont = false }
+                }
+        }
     }
 
     private var picker: some View {
         Picker(selector, selection: selection) {
             if let family = style.sources.fontFamilies[selector] {
-                Text("\(style.session.draft.familyName(of: selector) ?? "Family of the style") · \(family.installed == true ? "installed" : "no file")").tag("")
+                Text("\(style.session.draft.familyName(of: selector) ?? "Family of the style") · \(family.installed == true ? "installed" : family.web != nil ? "Google Fonts" : "no file")").tag("")
             }
             ForEach(entries, id: \.face) { entry in
                 Text("\(entry.face.familyName) \(entry.face.weight) \(entry.face.style) · \(entry.face.sha256.prefix(8))")

@@ -1,7 +1,8 @@
 # Loading resources on demand
 
-`ResourceDelivery` loads single packs, such as one font family, into a local store. Only
-`DocumentStylesUI` uses it, for the Load button in Font Studio. Opening a document never uses the network.
+`ResourceDelivery` loads single packs, such as one font family, into a local store. `DocumentStylesUI`
+uses it for the Load button in Font Studio, and `WebFonts` keeps [fonts from Google](StyleDocument.md#web-fonts) in the same
+kind of store. Opening a document never uses the network.
 
 ```swift
 import Fonts
