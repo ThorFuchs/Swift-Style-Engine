@@ -3,6 +3,8 @@
 State of the first release candidate on `main` (issue #2) and what tagging it still needs. Nothing here
 tags, publishes or changes another repository.
 
+**2.2.0**: [release notes](Releases/2.2.0.md) with a font window that can do without the Google Fonts catalog.
+
 **2.1.0**: [release notes](Releases/2.1.0.md) with studio windows that bring their own look on the Mac.
 
 **2.0.0**: [release notes](Releases/2.0.0.md) with the new name, Swift-Style-Engine. Earlier versions are tagged in
