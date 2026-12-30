@@ -1,9 +1,36 @@
 #if canImport(SwiftUI)
 // SPDX-License-Identifier: Apache-2.0
 // Loads a font from Google Fonts for a style, after the person gave its address and pressed Load.
+#if canImport(CoreText)
+import CoreText
+#endif
 import DocumentStyleTokens
+import Foundation
 import SwiftUI
 import WebFonts
+
+/// Makes the loaded web fonts of a style usable by name in this process, for the samples in the studio. The system and other
+/// apps don't see them.
+@MainActor enum WebFontPreviews {
+    /// The registered file by PostScript name.
+    private static var files: [String: URL] = [:]
+
+    /// Whether a font is new or has another file than before.
+    static func register(_ sources: StyleProjectSources, from catalog: WebFontCatalog) -> Bool {
+        var changed = false
+        #if canImport(CoreText)
+        for face in Set(sources.webFonts.values.flatMap { $0.web?.faces ?? [] }) {
+            guard let file = catalog.file(sha256: face.sha256), files[face.postScriptName] != file else { continue }
+            // Two versions of a font have the same names. The latest one is shown.
+            if let old = files[face.postScriptName] { CTFontManagerUnregisterFontsForURL(old as CFURL, .process, nil) }
+            CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
+            files[face.postScriptName] = file
+            changed = true
+        }
+        #endif
+        return changed
+    }
+}
 
 /// A web font that a style names and this device lacks.
 struct WebFontRequest: Identifiable {
@@ -14,6 +41,8 @@ struct WebFontRequest: Identifiable {
     var id: String { family }
 
     @MainActor static func missing(in style: StyleStudioModel, loader: WebFontLoader) -> [WebFontRequest] {
+        // Loading the files of the style again changes nothing in it, only its preview. Reading that updates the list.
+        _ = style.preview
         let missing = style.sources.webFonts.filter { _, binding in
             guard let web = binding.web else { return false }
             return !web.isLoaded || web.faces.contains { loader.catalog.file(sha256: $0.sha256) == nil }

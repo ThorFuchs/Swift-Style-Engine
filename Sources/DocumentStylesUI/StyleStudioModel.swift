@@ -310,7 +310,13 @@ public final class StyleStudioModel {
         return try Self.session(for: id, in: styles)
     }
 
-    private func makePreview() -> StyleStudioPreview { session.preview(webFonts: webFonts) }
+    /// Changes when a web font became usable, so that a sample is drawn again although its theme is the same.
+    private(set) var fontRevision = 0
+
+    private func makePreview() -> StyleStudioPreview {
+        if WebFontPreviews.register(sources, from: webFonts) { fontRevision += 1 }
+        return session.preview(webFonts: webFonts)
+    }
 
     /// Checks again which fonts of the style are on this device.
     func recheckFonts() { preview = makePreview() }

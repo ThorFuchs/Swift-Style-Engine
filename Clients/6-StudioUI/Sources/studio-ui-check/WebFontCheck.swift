@@ -32,7 +32,9 @@ func checkWebFonts() async throws {
     await pause(1000)
     guard let sheet = window.attachedSheet else { return check(false, "web fonts: the button opens a sheet") }
     capture(sheet, "web-fonts-2-sheet")
-    let unnamed = tree(sheet).filter {
+    let sheetNodes = axSheet(in: app)
+    check(!sheetNodes.isEmpty, "web fonts: the accessibility tree lists the sheet")
+    let unnamed = sheetNodes.filter {
         controlRoles.contains($0.role) && !windowButtons.contains($0.subrole)
             && $0.label.trimmingCharacters(in: .whitespaces).isEmpty
     }
@@ -53,25 +55,54 @@ func checkWebFonts() async throws {
     for _ in 0..<100 where window.attachedSheet != nil { await pause(300) }
     let loaded = model.sources.webFonts[selector]
     check(window.attachedSheet == nil && loaded?.family == "Literata" && loaded?.web?.isLoaded == true,
-          "web fonts: Literata is loaded into the style", "\(tree(sheet).map(\.label)) \(model.message ?? "")")
+          "web fonts: Literata is loaded into the style", "\(axSheet(in: app).map(\.label)) \(model.message ?? "")")
+    check(NSFont(name: "Literata-Regular", size: 12) != nil, "web fonts: the sample can use the loaded font")
     check(!model.preview.diagnostics.contains { $0.code == "web-font-missing" }, "web fonts: nothing is missing after loading")
     await pause(800)
     capture(window, "web-fonts-4-loaded")
     window.close()
 
-    // The same style on a device that has no file yet.
-    let other = webFontWindow(model, store: root.appendingPathComponent("second"))
+    // A style that was made elsewhere, on a device that has no file yet. Lobster can't be mistaken for another font.
+    let elsewhere = WebFontLoader(store: ResourceStore(root: root.appendingPathComponent("elsewhere")))
+    let lobster = try await elsewhere.load(.web("https://fonts.googleapis.com/css2?family=Lobster"))
+    let second = try StyleStudioModel(styles: library, style: library.save(StyleDocument(theme: BuiltinThemes.all[0])).id)
+    second.section = .fonts
+    for selector in second.fontSelectors { second.edit { try $0.useWebFont(selector, lobster) } }
+    let sources = second.sources
+    let isMissing = { second.preview.diagnostics.contains { $0.code == "web-font-missing" } }
+    let other = webFontWindow(second, store: root.appendingPathComponent("second"))
     await pause(1200)
     _ = axPressSegment("Use", in: app)
     await pause(800)
-    check(model.preview.diagnostics.contains { $0.code == "web-font-missing" }, "web fonts: a missing file is a warning")
+    check(isMissing(), "web fonts: a missing file is a warning")
+    check(NSFont(name: "Lobster-Regular", size: 12) == nil, "web fonts: a missing font isn't used by the sample")
     capture(other, "web-fonts-5-missing")
-    check(axPress("font-studio.web.load-missing.Literata", in: app), "web fonts: a missing font has a Load button")
-    for _ in 0..<100 where model.preview.diagnostics.contains(where: { $0.code == "web-font-missing" }) { await pause(300) }
-    check(!model.preview.diagnostics.contains { $0.code == "web-font-missing" } && model.sources.webFonts[selector] == loaded,
-          "web fonts: the missing file is loaded and the style stays the same", model.message ?? "")
+    let button = "font-studio.web.load-missing.Lobster"
+    check(axPress(button, in: app), "web fonts: a missing font has a Load button")
+    for _ in 0..<100 where isMissing() { await pause(300) }
+    await pause(800)
+    check(!isMissing() && second.sources == sources, "web fonts: the missing file is loaded and the style stays the same",
+          second.message ?? "")
+    var nodes: [Node] = []
+    axWalk(app, into: &nodes)
+    check(!nodes.contains { $0.identifier == button }, "web fonts: a loaded font leaves the list of missing ones")
+    check(NSFont(name: "Lobster-Regular", size: 12) != nil, "web fonts: the sample can use the font that was missing")
     capture(other, "web-fonts-6-loaded-again")
     other.close()
+}
+
+/// The nodes of the open sheet only. `tree(_:)` reads the whole app when a window has few nodes, as the sheet does.
+private func axSheet(in element: AXUIElement, depth: Int = 0) -> [Node] {
+    guard depth < 80 else { return [] }
+    if axString(element, "AXRole") == "AXSheet" {
+        var nodes: [Node] = []
+        axWalk(element, into: &nodes)
+        return nodes
+    }
+    var children: CFTypeRef?
+    guard AXUIElementCopyAttributeValue(element, "AXChildren" as CFString, &children) == .success,
+          let list = children as? [AXUIElement] else { return [] }
+    return list.lazy.map { axSheet(in: $0, depth: depth + 1) }.first { !$0.isEmpty } ?? []
 }
 
 @MainActor
