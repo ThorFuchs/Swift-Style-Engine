@@ -1,7 +1,8 @@
 # Loading resources on demand
 
-`ResourceDelivery` loads single packs, such as one font family, into a local store. Only
-`DocumentStylesUI` uses it, for the Load button in Font Studio. Opening a document never uses the network.
+`ResourceDelivery` loads single packs, such as one font family, into a local store. `DocumentStylesUI`
+uses it for the Load button in Font Studio, and `WebFonts` keeps [fonts from Google](StyleDocument.md#web-fonts) in the same
+kind of store. Opening a document never uses the network.
 
 ```swift
 import Fonts
@@ -34,7 +35,8 @@ let fonts = FontSessionModel(studio: studio, files: FontFileRoots(base: FontLibr
 - With `source: nil`, installed families keep working and Font Studio says that no address is set up.
 - Removing a family withdraws its faces from the session. Styles keep their bindings, and the family shows as missing.
 
-A font that isn't loaded is never replaced in the style, and Font Studio registers no font with the system.
+A font that isn't loaded is never replaced in the style, and Font Studio registers no font with the system. Loaded
+web fonts are registered only for the app itself, for the samples in Style Studio.
 Pack IDs of the index must be the catalog's family IDs, as they are in Swift-Fonts.
 
 ## Rules

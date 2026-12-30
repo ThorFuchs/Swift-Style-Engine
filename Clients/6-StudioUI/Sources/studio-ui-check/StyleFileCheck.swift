@@ -60,7 +60,7 @@ private func checkFonts(_ model: StyleStudioModel, in window: NSWindow) async th
 }
 
 /// Presses the segment of a segmented control with this title.
-private func axPressSegment(_ title: String, in element: AXUIElement, depth: Int = 0) -> Bool {
+func axPressSegment(_ title: String, in element: AXUIElement, depth: Int = 0) -> Bool {
     guard depth < 80 else { return false }
     if axString(element, "AXRole") == "AXRadioButton",
        [axString(element, "AXTitle"), axString(element, "AXDescription")].contains(title) {

@@ -5,6 +5,7 @@
 // a source in memory; nothing here uses the network.
 //
 // Usage: studio-ui-check <Examples/Petrol> <output-dir> [--font-root <Swift-Fonts checkout> --font-revision <sha>]
+//        studio-ui-check --web-fonts <Examples/Petrol> <output-dir>   # only the web fonts, loaded from the real Google Fonts
 #if os(macOS)
 import AppKit
 import ApplicationServices
@@ -23,6 +24,8 @@ var arguments = Array(CommandLine.arguments.dropFirst())
 }
 let fontRoot = option("--font-root").map { URL(fileURLWithPath: $0) }
 let fontRevision = option("--font-revision") ?? "unknown"
+let webFontsOnly = arguments.contains("--web-fonts")
+arguments.removeAll { $0 == "--web-fonts" }
 guard arguments.count == 2 else {
     FileHandle.standardError.write(Data("usage: studio-ui-check <petrol-dir> <output-dir> [--font-root <dir>]\n".utf8))
     exit(2)
@@ -280,6 +283,12 @@ func checkDelivery(_ face: FontStudioFace, font: Data) async throws {
 
 Task { @MainActor in
     do {
+        if webFontsOnly {
+            app.activate()
+            enableAccessibility()
+            try await checkWebFonts()
+            finish()
+        }
         let fonts = FontSessionModel(studio: studio, fontRoot: fontRoot)
         let (report, reportWindow) = try open("report", fonts: fonts, at: NSPoint(x: 40, y: 80))
         let (letter, letterWindow) = try open("letter", fonts: fonts, at: NSPoint(x: 120, y: 40))
@@ -408,6 +417,11 @@ Task { @MainActor in
     } catch {
         check(false, "scenario", "\(error)")
     }
+    finish()
+}
+
+@MainActor
+func finish() -> Never {
     let failed = results.filter { !$0.0 }
     let summary = results.map(\.1).joined(separator: "\n") + "\n"
     try? Data(summary.utf8).write(to: output.appendingPathComponent("summary.txt"))

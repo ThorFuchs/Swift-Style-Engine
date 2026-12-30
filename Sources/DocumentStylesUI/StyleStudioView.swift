@@ -33,6 +33,14 @@ public struct StyleStudioView: View {
     }
 
     public var body: some View {
+        content
+            // Before the preview is drawn, so that it finds the fonts.
+            .onChange(of: fonts.webFonts != nil, initial: true) {
+                if let loader = fonts.webFonts { model.webFonts = loader.catalog }
+            }
+    }
+
+    @ViewBuilder private var content: some View {
         #if os(macOS)
         // A narrow window starts without the preview. There the preview takes the place of the sidebar.
         columns
@@ -273,6 +281,8 @@ struct StyleStudioPreviewPane: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(mode == .light ? "Light" : "Dark").font(.caption.weight(.semibold))
                         ThemePreview(theme: compiled.theme, mode: mode, zoom: 0.8)
+                            // A text that was drawn without its font stays that way, so it is made again.
+                            .id(model.fontRevision)
                             .frame(minHeight: 180)
                             .clipShape(.rect(cornerRadius: Radius.inset, style: .continuous))
                             .paper(fill: .clear, cornerRadius: Radius.inset)

@@ -10,6 +10,7 @@ let ui: [Target.Dependency] = [
     .product(name: "DocumentStylesUI", package: "Swift-Style-Engine"),
     .product(name: "FontLibrary", package: "Swift-Style-Engine"),
     .product(name: "FontLibraryUI", package: "Swift-Style-Engine"),
+    .product(name: "WebFonts", package: "Swift-Style-Engine"),
 ]
 #else
 let ui: [Target.Dependency] = []

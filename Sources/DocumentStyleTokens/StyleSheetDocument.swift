@@ -379,7 +379,7 @@ public struct PaintBinding: Codable, Equatable, Sendable {
 }
 
 /// A font by the name of its family. No file is bound, so a target uses the installed family or `generic`,
-/// unless the font has to be ``installed``.
+/// unless the font has to be ``installed`` or is a ``web`` font.
 public struct FontFamilyBinding: Codable, Equatable, Sendable {
     /// A DTCG `fontFamily` token.
     public var token: TokenPath?
@@ -390,6 +390,9 @@ public struct FontFamilyBinding: Codable, Equatable, Sendable {
     /// `true` when the font must be installed where the style is used. A device without it is an error, and
     /// `generic` only tells older versions and programs that open an exported file what to use.
     public var installed: Bool?
+    /// Set when the font comes from Google Fonts: its loaded files, or none until a person loads them. Older versions
+    /// keep the field and use the installed family or `generic`.
+    public var web: WebFontBinding?
 
     /// A font installed on the device, by its family name as the system shows it, such as
     /// `.installed("Avenir Next")`. For the interface font use ``system(generic:label:)``.
