@@ -58,6 +58,8 @@ public struct ThemePreview: View {
 
     private func paragraph(_ theme: ResolvedThemeMode) -> some View {
         let body = theme.style(for: .paragraph)
+        // A paragraph without a font of its own takes that of the document, and so do the words in it.
+        let words = body.font == nil ? theme.style(for: .body) : body
         var result = AttributedString("Typst sets this paragraph in the theme’s body font. A ")
         var link = AttributedString("link")
         link.foregroundColor = color(theme.style(for: .link).foreground ?? theme.accent)
@@ -65,10 +67,10 @@ public struct ThemePreview: View {
             link.underlineStyle = .single
         }
         var strong = AttributedString("strong words")
-        strong.font = font(theme.style(for: .strong), fallback: body, theme, weight: .bold)
+        strong.font = font(theme.style(for: .strong), fallback: words, theme, weight: .bold)
         strong.foregroundColor = theme.style(for: .strong).foreground.map(color)
         var emphasis = AttributedString("emphasis")
-        emphasis.font = font(theme.style(for: .emphasis), fallback: body, theme, italic: true)
+        emphasis.font = font(theme.style(for: .emphasis), fallback: words, theme, italic: true)
         emphasis.foregroundColor = theme.style(for: .emphasis).foreground.map(color)
         result += link + AttributedString(", ") + strong + AttributedString(" and ") + emphasis
         result += AttributedString(" stand out from the text around them.")
