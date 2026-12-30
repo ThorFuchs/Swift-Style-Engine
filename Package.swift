@@ -13,7 +13,7 @@ let appleProducts: [Product] = [
 ]
 let appleTargets: [Target] = [
     .target(name: "DocumentStylesUI", dependencies: [
-        "DocumentStyles", "DocumentStyleTokens", "DesignTokensCore", "ResourceDelivery", "PaperAndGlass",
+        "DocumentStyles", "DocumentStyleTokens", "DesignTokensCore", "ResourceDelivery", "WebFonts", "PaperAndGlass",
         .product(name: "ColorKit", package: "Swift-Color"),
         .product(name: "Paint", package: "Swift-Color"),
     ]),
@@ -40,6 +40,8 @@ let package = Package(
         .library(name: "FontLibrary", targets: ["FontLibrary"]),
         .library(name: "DocumentMedia", targets: ["DocumentMedia"]),
         .library(name: "ResourceDelivery", targets: ["ResourceDelivery"]),
+        // Loads the web fonts of a style from Google Fonts. The only product that knows a server for style fonts.
+        .library(name: "WebFonts", targets: ["WebFonts"]),
     ] + appleProducts,
     traits: [
         .trait(name: "FontResolution",
@@ -99,6 +101,8 @@ let package = Package(
         .target(name: "ResourceDelivery", dependencies: ["DocumentStyles"]),
         .testTarget(name: "ResourceDeliveryTests", dependencies: ["ResourceDelivery"]),
         .target(name: "FontLibrary", resources: [.copy("Resources/UnicodeBlocks-18.0.0.txt")]),
+        .target(name: "WebFonts", dependencies: ["DocumentStyles", "DocumentStyleTokens", "FontLibrary", "ResourceDelivery"]),
+        .testTarget(name: "WebFontsTests", dependencies: ["WebFonts", "DocumentStyles", "DocumentStyleTokens", "ResourceDelivery"]),
         .testTarget(name: "FontLibraryTests", dependencies: ["FontLibrary"]),
     ] + appleTargets,
     swiftLanguageModes: [.v6]

@@ -189,6 +189,8 @@ public struct CompiledStyleProject: Sendable {
     public var diagnostics: [StyleDiagnostic]
     /// The families that have to be installed where the style is used. ``checkInstalledFonts(_:)`` looks them up.
     public internal(set) var installedFamilies: Set<String> = []
+    /// The web fonts by family name, with the files that were loaded. ``checkWebFonts(_:)`` looks for them.
+    public internal(set) var webFamilies: [String: WebFontBinding] = [:]
 }
 
 extension CompiledStyleProject {
@@ -210,7 +212,7 @@ extension CompiledStyleProject {
         try compiler.resolveModes(resolver)
         compiler.readSource(resolver)
         try compiler.build(catalog: catalog ?? TileCatalog.bundled())
-        for name in compiler.installedFamilies.intersection(compiler.families.keys).sorted() {
+        for name in compiler.installedFamilies.intersection(Set(compiler.families.keys).union(compiler.webFamilies.keys)).sorted() {
             compiler.error("installed-font-ambiguous", name, "one style uses the installed font and another a file of the same name")
         }
         let diagnostics = compiler.diagnostics
@@ -238,7 +240,7 @@ extension CompiledStyleProject {
             theme: theme, resolved: resolved, roles: compiler.roles, fonts: compiler.fontUses,
             families: compiler.families, faces: faces,
             tiles: compiler.tileUses, diagnostics: findings.sorted { ($0.subject, $0.code) < ($1.subject, $1.code) },
-            installedFamilies: compiler.installedFamilies)
+            installedFamilies: compiler.installedFamilies, webFamilies: compiler.webFamilies)
     }
 }
 
@@ -341,6 +343,7 @@ private struct Compiler {
     var palettes: [String: ThemePalette] = [:]
     /// The families that have to be installed.
     var installedFamilies: Set<String> = []
+    var webFamilies: [String: WebFontBinding] = [:]
     /// The tokens as written, for their units and descriptions.
     var source: StudioTokens?
 
@@ -369,12 +372,34 @@ private struct Compiler {
             }
             faces[alternate] = other
         }
+        setFaces(binding.familyName, faces)
+    }
+
+    private mutating func setFaces(_ family: String, _ faces: [String: FontResourceBinding]) {
         // Two selectors may share one file.
         let files = Dictionary(grouping: faces.values) { "\($0.weight) \($0.style)" }
         if files.values.contains(where: { Set($0.map { "\($0.sha256.lowercased())#\($0.faceIndex)" }).count > 1 }) {
-            error("face-ambiguous", binding.familyName, "two bound faces have the same weight and style")
+            error("face-ambiguous", family, "two bound faces have the same weight and style")
         }
-        families[binding.familyName] = faces
+        families[family] = faces
+    }
+
+    /// The loaded files of a web font become the family's bound faces.
+    mutating func registerWebFont(_ selector: String, _ family: String, _ web: WebFontBinding, generic: GenericFontFamily) -> Bool {
+        if let problem = web.problem(family: family) {
+            error("web-font-invalid", selector, problem)
+            return false
+        }
+        if let other = webFamilies[family], other != web {
+            error("web-font-ambiguous", family, "two fonts of the style name different files of this web font")
+            return false
+        }
+        webFamilies[family] = web
+        guard web.isLoaded else { return true }
+        var faces = families[family] ?? [:]
+        for face in web.bindings(family: family, generic: generic) { faces[face.faceID] = face }
+        setFaces(family, faces)
+        return true
     }
 
     /// Light and dark come from the `mode` modifier (or `appearance`, its legacy name).
@@ -503,6 +528,13 @@ private struct Compiler {
         guard let family else {
             if binding.token == nil { error("font-binding-missing", selector, "names neither a token nor a family") }
             return nil
+        }
+        if let web = binding.web {
+            guard binding.installed != true else {
+                error("web-font-invalid", selector, "a font is either installed or from the web")
+                return nil
+            }
+            guard registerWebFont(selector, family, web, generic: binding.generic) else { return nil }
         }
         if binding.installed == true {
             guard FontFamilyBinding.isInstallableName(family) else {

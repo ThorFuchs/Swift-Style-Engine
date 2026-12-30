@@ -10,6 +10,7 @@ A modular Swift style engine. Up to 1.2.0 it was called [Swift-Styles](https://g
 | `DesignTokens` | Enable `FontResolution` explicitly to use the compatibility facade, `Theme`, `TokenValue`, `resolve(context:)` and CT-D01 bindings. |
 | `DocumentMedia` | Motifs from optional offline providers (Swift-Illustrations, Swift-Stickers): a stored `MediaReference` (provider ID, ID, revision, variant), a `MediaRegistry` that reports availability, and `OfflineMediaProvider` for a folder with `media-provider.json`, license, provenance and digests. A missing provider keeps the reference; styles never name, replace or recolor a motif. Contract: [Docs/DocumentMedia.md](Docs/DocumentMedia.md) (collections, revisions, digests, admission status, search and preview; every miss has its own state). |
 | `ResourceDelivery` | Load single packs, such as one font family, from fixed addresses into a checked local store, only when a person asks. No server is named or needed to open a document. See [Docs/ResourceDelivery.md](Docs/ResourceDelivery.md). |
+| `WebFonts` | Load a font from Google Fonts for a style, by the address of its page and without an API key, only when a person asks. Address, open license and font file are checked first. See [web fonts](Docs/StyleDocument.md#web-fonts). |
 | `FontLibrary` | Personal library, storage, imports, favorites, collections and optional Google Fonts operations. |
 | `DocumentStylesUI` | Apple studio windows on the style project model: `StyleStudioView` (uses, styles per document role, colors, [palettes and gradients](Docs/ColorTools.md), scale, surfaces, fonts, light and dark preview, apply only here or for all uses) and `FontStudioView` (discover the catalog, load a family the app doesn't contain when the person asks, use checked faces, import a personal file with license and origin). `FontSessionModel` gives every window the same session faces. `HarmonyPicker`, `GradientEditor` and `MeshEditor` work in any window. `StyleExportView` exports a style, for example as a Word template. The older `ThemeEditorView` stays. |
 | `FontLibraryUI` | SwiftUI surfaces for the personal font library: a simple list and the [library window](Docs/FontLibrary.md). |
@@ -57,7 +58,9 @@ Scripts/check-resource-delivery.sh <new work-dir>
 Scripts/check-diagram-profile.sh <out-dir> [<Swift-Style-Engine commit on GitHub>]
 Scripts/check-chart-scales.sh <out-dir> [<Swift-Style-Engine commit on GitHub>]
 swift run --package-path Clients/6-StudioUI studio-ui-check Examples/Petrol <out-dir> --font-root <Swift-Fonts checkout> # macOS only
+swift run --package-path Clients/6-StudioUI studio-ui-check --web-fonts Examples/Petrol <out-dir> # macOS only, loads a real font from Google
 Clients/18-SurfaceGallery/app.sh macos # macOS only, prints the path of the app
+swift run --package-path Clients/19-WebFonts web-fonts # loads real fonts from Google
 Scripts/render-petrol.sh <out-dir> <Swift-Fonts checkout at 3bc747f>
 Scripts/check-page-style.sh <out-dir>
 Scripts/check-latex-theme.sh <out-dir>
@@ -93,11 +96,13 @@ Use fresh build directories to inspect checkouts. The compatibility build requir
 
 - Swift-DesignTokens 0.3.0's eleven tests run unchanged against the `DesignTokens` facade in a separate build. The tests, the public symbols and the resource digests of 0.3.0 are recorded in `Golden/DesignTokens-0.3.0`; all 141 public 0.3.0 symbols are present with the same declarations and the four bundled JSON resources are byte-identical (`Scripts/compare-designtokens.sh`).
 
+- The tests of `WebFonts` answer for Google themselves and use no network. Client 19 asks the real service: it loads seven families, checks that an unknown family and one without an open license are refused, and loads the same files again after removing them. In CI it runs only when the workflow is started by hand, so that a change at Google doesn't stop a pull request.
+
 ## Stability
 
 From 1.0.0 on the package follows [semantic versioning](https://semver.org). `DocumentStyles`, `DocumentMedia`, `ResourceDelivery`, `FontLibrary`, `FontLibraryUI`, `PaperAndGlass` and `DocumentSharing` break only with a new major version.
 
-Four products are excepted, because their API shows types of packages that are below 1.0:
+Five products are excepted, because their API shows types of packages that are below 1.0:
 
 | Product | Types from |
 |---|---|
@@ -105,6 +110,7 @@ Four products are excepted, because their API shows types of packages that are b
 | `DesignTokens` | Swift-Color, and Swift-Typography with the trait `FontResolution` |
 | `DocumentStyleTokens` | Swift-Color, `DesignTokensCore` |
 | `DocumentStylesUI` | `DocumentStyleTokens` |
+| `WebFonts` | `DocumentStyleTokens` |
 
 They can change with a minor version until those packages reach 1.0.
 

@@ -84,6 +84,8 @@ extension CompiledStyleProject {
         mode: ThemeMode, blocks: [(role: DocumentStyleRole, text: String)], fontFiles: [String: URL],
         width: Double = 480, margin: Double = 16, installedFonts: InstalledFontCatalog = .device
     ) throws -> NativeTextLayout {
+        let notLoaded = webFamilies.filter { !$0.value.isLoaded }.keys.sorted()
+        guard notLoaded.isEmpty else { throw WebFontError.notLoaded(notLoaded) }
         let chosen = resolved.mode(mode)
         let pxPerRem = sheet.targets.css.pxPerRem
         func points(_ length: ThemeLength?) -> Double? {

@@ -7,6 +7,7 @@ import Foundation
 import Observation
 import Paint
 import ResourceDelivery
+import WebFonts
 
 /// The parts of a Style Studio window, in sidebar order.
 public enum StyleStudioSection: String, CaseIterable, Identifiable, Sendable {
@@ -57,6 +58,9 @@ public final class FontSessionModel {
     /// Keeps the file of an import, for example in the app's font library. It runs before the face is offered; when
     /// it throws, the import is refused with the error. Without it the session holds only the face's description.
     @ObservationIgnored public var keepImport: ((FontStudioFace, Data) throws -> Void)?
+    /// Loads fonts from Google Fonts when the person presses a button, or `nil` when the app doesn't offer it. Font Studio
+    /// then has no button for it.
+    public var webFonts: WebFontLoader?
     private var hostFiles: FontFileRoots?
     @ObservationIgnored private var checks = 0
 
@@ -191,6 +195,9 @@ public final class StyleStudioModel {
     public private(set) var message: String?
     public private(set) var lastResult: StyleStudioResult?
     public let surface: SurfaceStudio?
+    /// The loaded web fonts, to tell which ones of the style are missing. Style Studio takes them from its
+    /// ``FontSessionModel``.
+    public var webFonts: WebFontCatalog = .none { didSet { preview = makePreview() } }
 
     public convenience init(library: StyleLibrary, document: String) throws {
         try self.init(library: library, styles: nil, document: document, session: library.session(for: document))
@@ -234,7 +241,7 @@ public final class StyleStudioModel {
         let families = sources.installedFamilies
         guard !families.isEmpty else { return }
         await InstalledFontCatalog.request(families)
-        preview = session.preview()
+        preview = makePreview()
     }
 
     /// The font selectors of the resources document, those that name only a family included.
@@ -303,8 +310,19 @@ public final class StyleStudioModel {
         return try Self.session(for: id, in: styles)
     }
 
+    /// Changes when a web font became usable, so that a sample is drawn again although its theme is the same.
+    private(set) var fontRevision = 0
+
+    private func makePreview() -> StyleStudioPreview {
+        if WebFontPreviews.register(sources, from: webFonts) { fontRevision += 1 }
+        return session.preview(webFonts: webFonts)
+    }
+
+    /// Checks again which fonts of the style are on this device.
+    func recheckFonts() { preview = makePreview() }
+
     private func refresh() {
-        preview = session.preview()
+        preview = makePreview()
         tokens = session.draft.studioTokens
         roles = try? session.draft.roleStudio()
         palettes = session.draft.paletteStudio

@@ -118,15 +118,20 @@ public struct StyleExport: Equatable, Sendable {
 /// ```
 public enum StyleExporter {
     /// Throws ``InstalledFontError`` before anything is written if the style uses an installed font that
-    /// `installedFonts` doesn't have. The style itself and its tokens can always be passed on.
+    /// `installedFonts` doesn't have, and ``WebFontError`` if `webFonts` lacks a file of a web font. The style itself and its tokens can always be passed on.
     public static func export(
         _ style: StyleDocument, as format: StyleExportFormat, options: StyleExportOptions = .init(),
-        installedFonts: InstalledFontCatalog = .device
+        installedFonts: InstalledFontCatalog = .device, webFonts: WebFontCatalog = .none
     ) throws -> StyleExport {
         let (style, compiled) = try style.checked()
         var writer = Writer(style: style, compiled: compiled, options: options)
         if ![.styleDocument, .designTokens].contains(format) {
             writer.findings += try compiled.checkInstalledFonts(installedFonts)
+            try compiled.checkWebFonts(webFonts)
+            for family in compiled.webFamilies.keys.sorted() {
+                writer.note("web-font-needed", family,
+                            "whoever opens the file needs the font: https://fonts.google.com/specimen/\(family.replacingOccurrences(of: " ", with: "+"))")
+            }
         }
         switch format {
         case .styleDocument: writer.add("\(StyleFileName.base(style.name)).\(StyleDocument.fileExtension)", try style.data())

@@ -13,6 +13,7 @@ import UniformTypeIdentifiers
 /// ```
 public struct StyleExportView: View {
     private let style: StyleDocument
+    private let webFonts: WebFontCatalog
     @Environment(\.dismiss) private var dismiss
     @State private var settings: Settings
     @State private var export: StyleExport?
@@ -25,8 +26,11 @@ public struct StyleExportView: View {
         var pageStyle: UUID?
     }
 
-    public init(style: StyleDocument, format: StyleExportFormat = .word) {
+    /// - Parameter webFonts: The loaded web fonts, from `WebFontLoader.catalog`. A style whose web fonts aren't there can't be
+    ///   exported.
+    public init(style: StyleDocument, format: StyleExportFormat = .word, webFonts: WebFontCatalog = .none) {
         self.style = style
+        self.webFonts = webFonts
         _settings = State(initialValue: Settings(format: format, pageStyle: style.defaultPageStyle))
     }
 
@@ -127,11 +131,12 @@ public struct StyleExportView: View {
     private func update() async {
         let style = style
         let settings = settings
+        let webFonts = webFonts
         let page = hasPages ? pageStyles.first { $0.id == settings.pageStyle } : nil
         // On iOS an app sees a font the person installed only after asking for it.
         await InstalledFontCatalog.request(style.sources.installedFamilies)
         let result = await Task.detached {
-            Result { try StyleExporter.export(style, as: settings.format, options: .init(mode: settings.mode, pageStyle: page)) }
+            Result { try StyleExporter.export(style, as: settings.format, options: .init(mode: settings.mode, pageStyle: page), webFonts: webFonts) }
         }.value
         guard !Task.isCancelled else { return }
         switch result {

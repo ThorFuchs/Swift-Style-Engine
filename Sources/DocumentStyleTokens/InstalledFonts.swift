@@ -139,17 +139,25 @@ extension StyleProjectDraft {
     }
 
     private mutating func replaceFont(_ selector: String, with font: (GenericFontFamily, String?) -> FontFamilyBinding) throws {
-        let family = sources.fontFamilies[selector]
-        guard let generic = sources.fontBindings[selector]?.generic ?? family?.generic else {
-            throw StyleProjectError.tokenNotFound(selector)
+        try replaceFonts([selector], with: font)
+    }
+
+    /// Replaces the fonts of several selectors in one step of the undo history.
+    mutating func replaceFonts(_ selectors: [String], with font: (GenericFontFamily, String?) -> FontFamilyBinding) throws {
+        var values: [String: JSONValue] = [:]
+        for selector in selectors {
+            let family = sources.fontFamilies[selector]
+            guard let generic = sources.fontBindings[selector]?.generic ?? family?.generic else {
+                throw StyleProjectError.tokenNotFound(selector)
+            }
+            values[selector] = try JSONValue(data: JSONEncoder().encode(font(generic, family?.label)))
         }
-        let value = try JSONValue(data: JSONEncoder().encode(font(generic, family?.label)))
         try record {
             var families = $0.resources["families"]?.objectValue ?? [:]
-            families[selector] = value
+            families.merge(values) { $1 }
             try $0.resources.set(["families"][...], to: .object(families))
-            if var fonts = $0.resources["fonts"]?.objectValue, fonts[selector] != nil {
-                fonts[selector] = nil
+            if var fonts = $0.resources["fonts"]?.objectValue, selectors.contains(where: { fonts[$0] != nil }) {
+                for selector in selectors { fonts[selector] = nil }
                 try $0.resources.set(["fonts"][...], to: .object(fonts))
             }
             try $0.styles.set(["format"], to: .string(StyleSheetDocument.extendedFormat))

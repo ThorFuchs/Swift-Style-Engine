@@ -271,9 +271,9 @@ public struct StyleStudioSession: Sendable {
 
     /// Both modes as the targets would write them, with the diagnostics. Errors block apply.
     ///
-    /// An installed font that this device lacks is a warning here, so that the style can still be edited. An
+    /// An installed font or a web font that this device lacks is a warning here, so that the style can still be edited. An
     /// export refuses it.
-    public func preview(installedFonts: InstalledFontCatalog = .device) -> StyleStudioPreview {
+    public func preview(installedFonts: InstalledFontCatalog = .device, webFonts: WebFontCatalog = .none) -> StyleStudioPreview {
         do {
             let compiled = try draft.sources.compile(revision: draft.baseRevision + 1)
             var css: [ThemeMode: String] = [:]
@@ -292,8 +292,16 @@ public struct StyleStudioSession: Sendable {
             } catch {
                 diagnostics.append(StyleDiagnostic(.warning, "installed-fonts-unknown", subject: compiled.name, "\(error)"))
             }
+            do {
+                try compiled.checkWebFonts(webFonts)
+            } catch WebFontError.notLoaded(let names) {
+                diagnostics += names.map {
+                    StyleDiagnostic(.warning, "web-font-missing", subject: $0, "not loaded on this device; an export is refused")
+                }
+            }
             let typst = try compiled.typst(
-                availableFamilies: Set(compiled.boundFaces.map(\.binding.familyName)).union(compiled.installedFamilies))
+                availableFamilies: Set(compiled.boundFaces.map(\.binding.familyName)).union(compiled.installedFamilies)
+                    .union(compiled.webFamilies.keys))
             diagnostics += typst.theme.diagnostics + typst.style.diagnostics
             return StyleStudioPreview(
                 compiled: compiled, css: css, typst: typst.style.source,
