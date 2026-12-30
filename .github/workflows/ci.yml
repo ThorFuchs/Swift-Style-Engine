@@ -262,6 +262,10 @@ jobs:
         run: |
           swift run --package-path Clients/6-StudioUI studio-ui-check Examples/Petrol "$RUNNER_TEMP/studio-ui" \
             --font-root ../Swift-Fonts --font-revision 3bc747f0b513def3c78845c85d8a02a4706b5929
+      - name: Web fonts in Font Studio, from the real Google Fonts
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: Swift-Style-Engine
+        run: swift run --package-path Clients/6-StudioUI studio-ui-check --web-fonts Examples/Petrol "$RUNNER_TEMP/studio-ui/web-fonts"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

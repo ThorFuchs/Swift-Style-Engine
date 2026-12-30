@@ -58,6 +58,7 @@ Scripts/check-resource-delivery.sh <new work-dir>
 Scripts/check-diagram-profile.sh <out-dir> [<Swift-Style-Engine commit on GitHub>]
 Scripts/check-chart-scales.sh <out-dir> [<Swift-Style-Engine commit on GitHub>]
 swift run --package-path Clients/6-StudioUI studio-ui-check Examples/Petrol <out-dir> --font-root <Swift-Fonts checkout> # macOS only
+swift run --package-path Clients/6-StudioUI studio-ui-check --web-fonts Examples/Petrol <out-dir> # macOS only, loads a real font from Google
 Clients/18-SurfaceGallery/app.sh macos # macOS only, prints the path of the app
 swift run --package-path Clients/19-WebFonts web-fonts # loads real fonts from Google
 Scripts/render-petrol.sh <out-dir> <Swift-Fonts checkout at 3bc747f>
